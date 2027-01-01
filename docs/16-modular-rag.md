@@ -264,6 +264,8 @@ class Document:
 ### Example: Retrieval result
 
 ```python
+from dataclasses import dataclass
+
 @dataclass
 class RetrievalResult:
     document: Document
