@@ -7,7 +7,7 @@
 
 ---
 
-# 1. Learning Objectives
+### 1. Learning Objectives
 
 After completing this chapter, you should understand:
 
@@ -26,7 +26,7 @@ After completing this chapter, you should understand:
 
 ---
 
-# 2. What Is Reranking?
+### 2. What Is Reranking?
 
 Reranking is the process of taking an initial set of retrieved documents and reorganizing them according to their relevance to a query.
 
@@ -34,7 +34,7 @@ A first-stage retriever identifies possible candidates.
 
 A reranker evaluates those candidates more carefully and produces a refined ranking.
 
-### Example
+#### Example
 
 User query:
 
@@ -70,7 +70,7 @@ The reranker improves the ordering of the candidates.
 
 ---
 
-# 3. Retrieval vs Reranking
+### 3. Retrieval vs Reranking
 
 | Feature              | Retrieval                                | Reranking                       |
 | -------------------- | ---------------------------------------- | ------------------------------- |
@@ -83,7 +83,7 @@ The reranker improves the ordering of the candidates.
 | Main objective       | Candidate recall                         | Ranking relevance               |
 | Typical result count | 20–100 candidates                       | 3–10 final results             |
 
-### Typical pipeline
+#### Typical pipeline
 
 ```text
                   User Query
@@ -112,7 +112,7 @@ The reranker improves the ordering of the candidates.
 
 ---
 
-# 4. Why Reranking Is Needed
+### 4. Why Reranking Is Needed
 
 First-stage retrieval systems are designed to search large collections efficiently.
 
@@ -126,7 +126,7 @@ To achieve high search speed, they often use:
 
 These methods are effective at candidate generation, but their scores may not perfectly represent query-document relevance.
 
-### Problem 1: Semantic similarity is not always relevance
+#### Problem 1: Semantic similarity is not always relevance
 
 Query:
 
@@ -146,13 +146,13 @@ Some documents are semantically related without directly answering the question.
 
 A reranker can evaluate whether the passage actually addresses the requested topic.
 
-### Problem 2: Dense embeddings compress information
+#### Problem 2: Dense embeddings compress information
 
 Bi-encoder models encode queries and documents separately.
 
 This is efficient, but the final similarity score may lose some fine-grained interactions between query terms and document passages.
 
-### Problem 3: Hybrid results may have imperfect ordering
+#### Problem 3: Hybrid results may have imperfect ordering
 
 Dense and sparse search produce complementary candidate sets. Fusion combines their rankings, but a fused ranking is not necessarily the best final ranking.
 
@@ -160,7 +160,7 @@ A reranker provides another relevance-estimation stage.
 
 ---
 
-# 5. Reranking Architecture
+### 5. Reranking Architecture
 
 A typical two-stage retrieval architecture:
 
@@ -217,7 +217,7 @@ The numbers are illustrative and should be tuned using evaluation data.
 
 ---
 
-# 6. Main Reranking Methods
+### 6. Main Reranking Methods
 
 | Method              | Architecture                                    | Main characteristic                                             |
 | ------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
@@ -232,9 +232,9 @@ Not every ranking technique is a neural reranker. Some are statistical or featur
 
 ---
 
-# 7. Bi-Encoder Architecture
+### 7. Bi-Encoder Architecture
 
-## 7.1 Definition
+### 7.1 Definition
 
 A bi-encoder independently encodes the query and document into vector representations.
 
@@ -274,7 +274,7 @@ Where:
 - \(f_\theta\) = encoder.
 - \(sim\) = similarity function.
 
-## 7.2 Advantages
+### 7.2 Advantages
 
 - Fast query-document comparison.
 - Document embeddings can be precomputed.
@@ -282,7 +282,7 @@ Where:
 - Scales to large collections.
 - Useful for first-stage retrieval.
 
-## 7.3 Limitations
+### 7.3 Limitations
 
 - Query and document interactions are not modeled jointly.
 - Semantic similarity may not capture exact relevance.
@@ -290,9 +290,9 @@ Where:
 
 ---
 
-# 8. Cross-Encoder Architecture
+### 8. Cross-Encoder Architecture
 
-## 8.1 Definition
+### 8.1 Definition
 
 A cross-encoder receives the query and document together as one input sequence.
 
@@ -326,7 +326,7 @@ It processes their combined representation and predicts a relevance score.
 
 The cross-encoder jointly models interactions between query and document tokens.
 
-## 8.2 Mathematical representation
+### 8.2 Mathematical representation
 
 \[
 Score(Q,D)=g_\phi([Q;D])
@@ -343,7 +343,7 @@ The output is a relevance score.
 
 Unlike cosine similarity, a cross-encoder score is not necessarily bounded between 0 and 1 or calibrated as a probability.
 
-## 8.3 Why cross-encoders are effective
+### 8.3 Why cross-encoders are effective
 
 Consider:
 
@@ -373,14 +373,14 @@ Candidate B directly addresses the question.
 
 A cross-encoder can evaluate this detailed relationship because it jointly processes the query and passage.
 
-## 8.4 Advantages
+### 8.4 Advantages
 
 - Strong query-document interaction.
 - Fine-grained relevance evaluation.
 - Useful for improving precision.
 - Effective after dense or hybrid candidate generation.
 
-## 8.5 Limitations
+### 8.5 Limitations
 
 - More expensive than simple vector similarity.
 - Each query-document pair requires model computation.
@@ -390,7 +390,7 @@ A cross-encoder can evaluate this detailed relationship because it jointly proce
 
 ---
 
-# 9. Bi-Encoder vs Cross-Encoder
+### 9. Bi-Encoder vs Cross-Encoder
 
 | Feature                  | Bi-encoder            | Cross-encoder                 |
 | ------------------------ | --------------------- | ----------------------------- |
@@ -403,7 +403,7 @@ A cross-encoder can evaluate this detailed relationship because it jointly proce
 | Inference cost           | Lower per candidate   | Higher per candidate          |
 | Common role              | First-stage retrieval | Second-stage reranking        |
 
-### Recommended architecture
+#### Recommended architecture
 
 ```text
 Large Document Collection
@@ -425,15 +425,15 @@ Use the bi-encoder to search broadly and the cross-encoder to evaluate a managea
 
 ---
 
-# 10. Cross-Encoder Implementation with Python
+### 10. Cross-Encoder Implementation with Python
 
-## 10.1 Install
+### 10.1 Install
 
 ```bash
 pip install sentence-transformers torch
 ```
 
-## 10.2 Load a reranking model
+### 10.2 Load a reranking model
 
 ```python
 from sentence_transformers import CrossEncoder
@@ -445,7 +445,7 @@ reranker = CrossEncoder(
 
 This is an example English passage-ranking model. Select a model appropriate for your language, domain, and query distribution.
 
-## 10.3 Prepare candidates
+### 10.3 Prepare candidates
 
 ```python
 query = "How does refresh token rotation prevent token reuse?"
@@ -470,7 +470,7 @@ documents = [
 ]
 ```
 
-## 10.4 Calculate relevance scores
+### 10.4 Calculate relevance scores
 
 ```python
 pairs = [
@@ -484,7 +484,7 @@ scores = reranker.predict(
 )
 ```
 
-## 10.5 Sort results
+### 10.5 Sort results
 
 ```python
 ranked_results = sorted(
@@ -505,7 +505,7 @@ for rank, (document, score) in enumerate(
     })
 ```
 
-## 10.6 Production-ready function
+### 10.6 Production-ready function
 
 ```python
 def rerank_documents(
@@ -549,7 +549,7 @@ def rerank_documents(
 
 ---
 
-# 11. Candidate Selection Before Reranking
+### 11. Candidate Selection Before Reranking
 
 Reranking quality depends on the candidate set.
 
@@ -607,9 +607,9 @@ Measure candidate recall before optimizing the reranker.
 
 ---
 
-# 12. ColBERT and Late Interaction
+### 12. ColBERT and Late Interaction
 
-## 12.1 What is ColBERT?
+### 12.1 What is ColBERT?
 
 ColBERT stands for Contextualized Late Interaction over BERT.
 
@@ -622,7 +622,7 @@ This approach attempts to combine:
 - The scalability of precomputed document representations.
 - More fine-grained matching than a single-vector bi-encoder.
 
-## 12.2 Architecture
+### 12.2 Architecture
 
 ```text
               Query
@@ -652,7 +652,7 @@ This approach attempts to combine:
                  Relevance Score
 ```
 
-## 12.3 MaxSim operation
+### 12.3 MaxSim operation
 
 A central ColBERT scoring operation is MaxSim.
 
@@ -675,7 +675,7 @@ Interpretation:
 
 This supports fine-grained token-level matching.
 
-## 12.4 Bi-encoder vs ColBERT vs Cross-encoder
+### 12.4 Bi-encoder vs ColBERT vs Cross-encoder
 
 | Feature                    | Bi-encoder                | ColBERT                    | Cross-encoder            |
 | -------------------------- | ------------------------- | -------------------------- | ------------------------ |
@@ -687,7 +687,7 @@ This supports fine-grained token-level matching.
 | Storage requirement        | Relatively low            | Higher                     | Candidate-dependent      |
 | Typical use                | First-stage retrieval     | Advanced retrieval/ranking | Reranking                |
 
-## 12.5 When to use ColBERT
+### 12.5 When to use ColBERT
 
 - Fine-grained passage matching matters.
 - The knowledge base is large.
@@ -697,9 +697,9 @@ This supports fine-grained token-level matching.
 
 ---
 
-# 13. LLM-Based Reranking
+### 13. LLM-Based Reranking
 
-## 13.1 Definition
+### 13.1 Definition
 
 An LLM-based reranker uses a language model to evaluate candidate passages against a query.
 
@@ -719,7 +719,7 @@ Return:
 A relevance score from 0 to 3 and a short reason.
 ```
 
-## 13.2 Architecture
+### 13.2 Architecture
 
 ```text
 User Query
@@ -743,14 +743,14 @@ Sort Candidates
 Final Context
 ```
 
-## 13.3 Advantages
+### 13.3 Advantages
 
 - Flexible evaluation criteria.
 - Can consider complex semantic relationships.
 - Can support domain-specific relevance instructions.
 - Useful for difficult or ambiguous queries.
 
-## 13.4 Limitations
+### 13.4 Limitations
 
 - Higher latency and cost.
 - Output variability.
@@ -759,7 +759,7 @@ Final Context
 - Structured-output validation requirements.
 - Potential prompt injection from retrieved documents.
 
-## 13.5 Example scoring schema
+### 13.5 Example scoring schema
 
 ```json
 {
@@ -773,9 +773,9 @@ Use schema validation and treat document content as untrusted input. Retrieved p
 
 ---
 
-# 14. Learning-to-Rank
+### 14. Learning-to-Rank
 
-## 14.1 Definition
+### 14.1 Definition
 
 Learning-to-rank (LTR) trains a model to order documents according to relevance.
 
@@ -795,7 +795,7 @@ Source quality
 
 A ranking model learns how these signals relate to relevance labels.
 
-## 14.2 Basic scoring model
+### 14.2 Basic scoring model
 
 \[
 Score(q,d)=
@@ -811,7 +811,7 @@ Where:
 
 This linear equation illustrates feature-based ranking. Production LTR can use more sophisticated models and objectives.
 
-## 14.3 Main learning-to-rank approaches
+### 14.3 Main learning-to-rank approaches
 
 | Approach  | Training objective                                |
 | --------- | ------------------------------------------------- |
@@ -831,7 +831,7 @@ Learn that a relevant document should rank above a less relevant document.
 
 Optimize ranking quality across a complete result list.
 
-## 14.4 When to use LTR
+### 14.4 When to use LTR
 
 - You have a labeled query-document dataset.
 - Multiple ranking signals are available.
@@ -840,7 +840,7 @@ Optimize ranking quality across a complete result list.
 
 ---
 
-# 15. Score Calibration and Ranking
+### 15. Score Calibration and Ranking
 
 Different ranking systems produce different kinds of scores.
 
@@ -855,7 +855,7 @@ Example:
 
 These scores are not directly comparable.
 
-## 15.1 Ranking versus calibration
+### 15.1 Ranking versus calibration
 
 Ranking answers:
 
@@ -867,7 +867,7 @@ What does a score mean, and how consistently does it correspond to relevance?
 
 A high cross-encoder score is not automatically an 80% probability of relevance.
 
-## 15.2 Calibration methods
+### 15.2 Calibration methods
 
 - Min-max normalization.
 - Z-score normalization.
@@ -878,7 +878,7 @@ A high cross-encoder score is not automatically an 80% probability of relevance.
 
 Calibration requires representative labeled data.
 
-## 15.3 Example: Min-max normalization
+### 15.3 Example: Min-max normalization
 
 ```python
 def normalize_scores(scores):
@@ -898,7 +898,7 @@ Normalization changes score scale. It does not guarantee that the resulting scor
 
 ---
 
-# 16. Reranking with Diversity
+### 16. Reranking with Diversity
 
 A relevance-only reranker may still select several nearly identical passages.
 
@@ -953,7 +953,7 @@ Do not use diversity selection if it removes important complementary evidence fr
 
 ---
 
-# 17. Parent-Child Retrieval and Reranking
+### 17. Parent-Child Retrieval and Reranking
 
 Reranking can operate on child chunks, parent sections, or both.
 
@@ -1012,11 +1012,11 @@ The correct approach depends on document structure and query type.
 
 ---
 
-# 18. Reranking Evaluation
+### 18. Reranking Evaluation
 
 A reranker should be evaluated independently from the initial retriever and the final LLM.
 
-## 18.1 Evaluation dataset
+### 18.1 Evaluation dataset
 
 Example:
 
@@ -1040,7 +1040,7 @@ Possible relevance grades:
 |     1 | Partially relevant |
 |     0 | Not relevant       |
 
-## 18.2 MRR
+### 18.2 MRR
 
 Mean Reciprocal Rank measures the rank of the first relevant result.
 
@@ -1053,7 +1053,7 @@ MRR=
 
 Higher MRR indicates that relevant results tend to appear earlier.
 
-## 18.3 nDCG
+### 18.3 nDCG
 
 Normalized Discounted Cumulative Gain evaluates ranking quality using graded relevance.
 
@@ -1070,7 +1070,7 @@ nDCG@K=
 
 Higher nDCG indicates better ordering relative to an ideal ranking.
 
-## 18.4 Precision@K
+### 18.4 Precision@K
 
 \[
 Precision@K=
@@ -1079,7 +1079,7 @@ Precision@K=
 
 Measures how many returned documents are relevant.
 
-## 18.5 Candidate recall
+### 18.5 Candidate recall
 
 Before evaluating reranking, calculate whether the initial retrieval stage found the relevant documents at all.
 
@@ -1091,7 +1091,7 @@ CandidateRecall@K=
 
 If candidate recall is poor, reranker evaluation alone can be misleading.
 
-## 18.6 Evaluation comparison
+### 18.6 Evaluation comparison
 
 | Configuration          | Candidate Recall@50 | MRR     | nDCG@10 | Precision@5 |
 | ---------------------- | ------------------- | ------- | ------- | ----------- |
@@ -1106,7 +1106,7 @@ Use the same evaluation queries and relevance judgments for each configuration.
 
 ---
 
-# 19. Production Reranking Architecture
+### 19. Production Reranking Architecture
 
 ```text
                  USER QUERY
@@ -1158,19 +1158,19 @@ Use the same evaluation queries and relevance judgments for each configuration.
                    LLM Answer
 ```
 
-## 19.1 Candidate generation
+### 19.1 Candidate generation
 
 Retrieve enough candidates to achieve good recall.
 
-## 19.2 Deduplication
+### 19.2 Deduplication
 
 Remove repeated chunks and duplicate document versions.
 
-## 19.3 Reranking
+### 19.3 Reranking
 
 Score candidates against the query.
 
-## 19.4 Context selection
+### 19.4 Context selection
 
 Select the most useful passages according to:
 
@@ -1181,7 +1181,7 @@ Select the most useful passages according to:
 - Document permissions.
 - Parent-child relationships.
 
-## 19.5 Context validation
+### 19.5 Context validation
 
 Check:
 
@@ -1193,9 +1193,9 @@ Check:
 
 ---
 
-# 20. Reranking Optimization
+### 20. Reranking Optimization
 
-## 20.1 Batch inference
+### 20.1 Batch inference
 
 Instead of scoring one document at a time, batch query-document pairs.
 
@@ -1208,7 +1208,7 @@ scores = reranker.predict(
 
 Larger batches can improve throughput, subject to memory and latency constraints.
 
-## 20.2 Candidate filtering
+### 20.2 Candidate filtering
 
 Reduce unnecessary reranking work through:
 
@@ -1220,7 +1220,7 @@ Reduce unnecessary reranking work through:
 
 Do not remove candidates using weak filters that damage recall.
 
-## 20.3 Model selection
+### 20.3 Model selection
 
 Compare models based on:
 
@@ -1236,7 +1236,7 @@ Compare models based on:
 
 The largest model is not automatically the best production choice.
 
-## 20.4 Sequence length
+### 20.4 Sequence length
 
 Cross-encoder models have maximum input lengths.
 
@@ -1250,7 +1250,7 @@ Possible solutions:
 - Use passage-level reranking.
 - Evaluate longer-context rerankers when appropriate.
 
-## 20.5 Caching
+### 20.5 Caching
 
 Query-document reranking scores may be cached for repeated queries.
 
@@ -1264,7 +1264,7 @@ Cache keys should account for:
 
 Invalidate cached scores when the document or model changes.
 
-## 20.6 Latency profiling
+### 20.6 Latency profiling
 
 Measure:
 
@@ -1283,7 +1283,7 @@ Optimize the actual bottleneck.
 
 ---
 
-# 21. Common Reranking Failures
+### 21. Common Reranking Failures
 
 | Failure                           | Root cause                     | Solution                              |
 | --------------------------------- | ------------------------------ | ------------------------------------- |
@@ -1300,7 +1300,7 @@ Optimize the actual bottleneck.
 
 ---
 
-# 22. Testing Strategy
+### 22. Testing Strategy
 
 ## Unit tests
 
@@ -1341,7 +1341,7 @@ Optimize the actual bottleneck.
 
 ---
 
-# 23. Recommended Project Structure
+### 23. Recommended Project Structure
 
 ```text
 rag-reranking/
@@ -1392,7 +1392,7 @@ rag-reranking/
 
 ---
 
-# 24. Interview Questions and Answers
+### 24. Interview Questions and Answers
 
 ### Q1. What is reranking in RAG?
 
@@ -1468,7 +1468,7 @@ Treat retrieved content as untrusted data, isolate it from system instructions, 
 
 ---
 
-# 25. Practical Assignments
+### 25. Practical Assignments
 
 ## Assignment 1 — Build a Cross-Encoder Reranker
 
@@ -1562,7 +1562,7 @@ Requirements:
 
 ---
 
-# 26. Chapter Completion Checklist
+### 26. Chapter Completion Checklist
 
 ### Fundamentals
 
@@ -1605,7 +1605,7 @@ Requirements:
 
 ---
 
-# 27. Recommended References
+### 27. Recommended References
 
 ## Research papers
 
@@ -1624,7 +1624,7 @@ Requirements:
 
 ---
 
-# 28. Final Summary
+### 28. Final Summary
 
 Reranking improves the ordering of documents retrieved by the first-stage search system.
 
