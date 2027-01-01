@@ -278,15 +278,15 @@ A retrieval evaluator assigns a relevance score to each retrieved document.
 
 One possible scoring function:
 
-\[
-S(q,d)=\operatorname{Relevance}(q,d)
-\]
+```math
+S(q,d)=\mathrm{Relevance}(q,d)
+```
 
 Where:
 
-- \(q\) = user query.
-- \(d\) = retrieved document.
-- \(S\) = relevance score.
+- $`q`$ = user query.
+- $`d`$ = retrieved document.
+- $`S`$ = relevance score.
 
 A score may be produced by:
 
@@ -301,20 +301,20 @@ Embedding similarity alone should not be treated as proof of factual relevance.
 
 A simple scoring approach:
 
-\[
+```math
 C(d)=
 \begin{cases}
 Correct & S(d)\geq T_h\\
 Ambiguous & T_l\leq S(d)<T_h\\
 Incorrect & S(d)<T_l
 \end{cases}
-\]
+```
 
 Where:
 
-- \(T_h\) = upper threshold.
-- \(T_l\) = lower threshold.
-- \(S(d)\) = relevance score.
+- $`T_h`$ = upper threshold.
+- $`T_l`$ = lower threshold.
+- $`S(d)`$ = relevance score.
 
 Example thresholds:
 
