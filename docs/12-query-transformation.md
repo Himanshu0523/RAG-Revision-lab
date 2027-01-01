@@ -1027,18 +1027,18 @@ RRF combines rankings from multiple retrieval result lists.
 
 Formula:
 
-\[
+```math
 RRF(d) =
 \sum_{r \in R}
 \frac{1}{k + rank_r(d)}
-\]
+```
 
 Where:
 
-- \(d\): Document.
-- \(R\): Collection of ranked result lists.
-- \(rank_r(d)\): Rank of document \(d\) in result list \(r\).
-- \(k\): Smoothing constant, commonly 60.
+- $`d`$: Document.
+- $`R`$: Collection of ranked result lists.
+- $`rank_r(d)`$: Rank of document $`d`$ in result list $`r`$.
+- $`k`$: Smoothing constant, commonly 60.
 
 ### Implementation
 
@@ -1081,13 +1081,13 @@ RRF is useful because it combines rankings without requiring different retrieval
 
 Some query variants may be more important than others.
 
-\[
+```math
 WRRF(d) =
 \sum_{i=1}^{n}
 \frac{w_i}{k + rank_i(d)}
-\]
+```
 
-Where \(w_i\) is the weight assigned to retrieval list \(i\).
+Where $`w_i`$ is the weight assigned to retrieval list $`i`$.
 
 Use weights only when supported by evaluation data or a justified retrieval policy.
 
