@@ -809,6 +809,8 @@ def cosine_similarity(a, b):
 For normalized vectors, dot product is sufficient:
 
 ```python
+import numpy as np
+
 def similarity_search(
     query_vector,
     document_vectors,
@@ -1236,6 +1238,8 @@ Benefits:
 Use a GPU for suitable self-hosted models when throughput justifies the infrastructure cost.
 
 ```python
+from sentence_transformers import SentenceTransformer
+
 model = SentenceTransformer(
     "sentence-transformers/all-MiniLM-L6-v2",
     device="cuda"
