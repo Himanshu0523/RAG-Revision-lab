@@ -25,13 +25,13 @@ By the end of this chapter, you should understand:
 
 ---
 
-# 2. What Is Retrieval?
+## 2. What Is Retrieval?
 
 Retrieval is the process of finding relevant information from a knowledge base in response to a user query.
 
 In a RAG system, the language model does not need to generate an answer entirely from its internal knowledge. Instead, the system retrieves relevant evidence and supplies it to the LLM as context.
 
-### Basic workflow
+#### Basic workflow
 
 ```text
 User Query
@@ -61,7 +61,7 @@ LLM Generation
 Final Answer
 ```
 
-### Example
+#### Example
 
 User query:
 
@@ -82,7 +82,7 @@ The objective is not simply to retrieve documents with similar words. It is to r
 
 ---
 
-# 3. Retrieval vs Similarity Search
+## 3. Retrieval vs Similarity Search
 
 These concepts are related but not identical.
 
@@ -114,7 +114,7 @@ A production retrieval system may combine:
 
 ---
 
-# 4. Main Categories of Retrieval Methods
+## 4. Main Categories of Retrieval Methods
 
 The major retrieval categories are:
 
@@ -135,9 +135,9 @@ These methods can be combined. They are not mutually exclusive.
 
 ---
 
-# 5. Dense Retrieval
+## 5. Dense Retrieval
 
-## 5.1 Definition
+### 5.1 Definition
 
 Dense retrieval uses embedding models to represent queries and documents as dense numerical vectors.
 
@@ -157,7 +157,7 @@ The wording is different, but the meaning is related.
 
 Dense retrieval can identify this relationship through embedding similarity.
 
-## 5.2 Architecture
+### 5.2 Architecture
 
 ```text
                   User Query
@@ -180,7 +180,7 @@ Dense retrieval can identify this relationship through embedding similarity.
                Retrieved Text
 ```
 
-## 5.3 Mathematical foundation
+### 5.3 Mathematical foundation
 
 Let:
 
@@ -210,7 +210,7 @@ Therefore:
 s(q,d_i)=q\cdot d_i
 \]
 
-## 5.4 Advantages
+### 5.4 Advantages
 
 - Understands semantic relationships.
 - Handles synonyms and paraphrasing.
@@ -218,7 +218,7 @@ s(q,d_i)=q\cdot d_i
 - Can retrieve relevant information without exact keyword overlap.
 - Works well with large knowledge bases and ANN indexes.
 
-## 5.5 Limitations
+### 5.5 Limitations
 
 - May miss exact identifiers.
 - Can retrieve conceptually related but incorrect content.
@@ -227,7 +227,7 @@ s(q,d_i)=q\cdot d_i
 - Poor chunking can reduce retrieval quality.
 - Similarity does not guarantee factual relevance.
 
-## 5.6 Python implementation
+### 5.6 Python implementation
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -276,9 +276,9 @@ for result in results:
 
 ---
 
-# 6. Sparse Retrieval
+## 6. Sparse Retrieval
 
-## 6.1 Definition
+### 6.1 Definition
 
 Sparse retrieval represents documents and queries using sparse term-weight vectors.
 
@@ -306,7 +306,7 @@ refresh   -> non-zero
 password  -> zero
 ```
 
-## 6.2 TF-IDF
+### 6.2 TF-IDF
 
 TF-IDF stands for Term Frequency–Inverse Document Frequency.
 
@@ -315,7 +315,7 @@ It assigns importance to terms based on:
 - How frequently a term appears in a document.
 - How rare the term is across the collection.
 
-### Term Frequency
+#### Term Frequency
 
 \[
 TF(t,d)=\frac{f_{t,d}}{\sum_{t'}f_{t',d}}
@@ -325,7 +325,7 @@ Where:
 
 - \(f_{t,d}\) = frequency of term \(t\) in document \(d\).
 
-### Inverse Document Frequency
+#### Inverse Document Frequency
 
 A common smoothed IDF definition is:
 
@@ -338,7 +338,7 @@ Where:
 - \(N\) = total number of documents.
 - \(DF(t)\) = number of documents containing term \(t\).
 
-### TF-IDF
+#### TF-IDF
 
 \[
 TFIDF(t,d)=TF(t,d)\times IDF(t)
@@ -346,7 +346,7 @@ TFIDF(t,d)=TF(t,d)\times IDF(t)
 
 Rare and informative terms receive greater weight than common terms.
 
-## 6.3 Example
+### 6.3 Example
 
 Consider three documents:
 
@@ -366,7 +366,7 @@ TF-IDF retrieval gives importance to the matching query terms.
 
 Documents D1 and D2 should rank above D3.
 
-## 6.4 Python implementation
+### 6.4 Python implementation
 
 ```python
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -407,7 +407,7 @@ def sparse_retrieve(query: str, top_k: int = 3):
 print(sparse_retrieve("JWT token expiration"))
 ```
 
-## 6.5 Advantages
+### 6.5 Advantages
 
 - Good at exact vocabulary matching.
 - Interpretable term-level scoring.
@@ -415,7 +415,7 @@ print(sparse_retrieve("JWT token expiration"))
 - Efficient for many text-search workloads.
 - Does not require dense embedding generation.
 
-## 6.6 Limitations
+### 6.6 Limitations
 
 - Weak semantic understanding.
 - Vocabulary mismatch can cause missed results.
@@ -424,9 +424,9 @@ print(sparse_retrieve("JWT token expiration"))
 
 ---
 
-# 7. BM25 Retrieval
+## 7. BM25 Retrieval
 
-## 7.1 Definition
+### 7.1 Definition
 
 BM25, or Best Matching 25, is a probabilistic lexical ranking function.
 
@@ -438,7 +438,7 @@ BM25 improves on simple term-frequency approaches by accounting for:
 - Inverse document frequency.
 - Document length normalization.
 
-## 7.2 Formula
+### 7.2 Formula
 
 \[
 BM25(D,Q)=
@@ -477,7 +477,7 @@ b  = 0.75
 
 These are common defaults, not universal optimal values.
 
-## 7.3 Why BM25 is effective
+### 7.3 Why BM25 is effective
 
 Suppose the query is:
 
@@ -496,7 +496,7 @@ BM25 is particularly useful for:
 - Technical documentation.
 - Exact terminology.
 
-## 7.4 Python implementation
+### 7.4 Python implementation
 
 ```python
 from rank_bm25 import BM25Okapi
@@ -551,9 +551,9 @@ pip install rank-bm25
 
 ---
 
-# 8. Metadata-Based Retrieval
+## 8. Metadata-Based Retrieval
 
-## 8.1 Definition
+### 8.1 Definition
 
 Metadata-based retrieval uses structured document attributes to restrict or prioritize the search space.
 
@@ -574,7 +574,7 @@ Example:
 }
 ```
 
-## 8.2 Why metadata matters
+### 8.2 Why metadata matters
 
 Suppose the user asks:
 
@@ -590,7 +590,7 @@ created_at >= requested_date
 topic = authentication
 ```
 
-## 8.3 Common metadata fields
+### 8.3 Common metadata fields
 
 | Field        | Purpose                   |
 | ------------ | ------------------------- |
@@ -607,7 +607,7 @@ topic = authentication
 | access_level | Authorization             |
 | parent_id    | Parent-child relationship |
 
-## 8.4 Filtered retrieval
+### 8.4 Filtered retrieval
 
 ```python
 def metadata_filter(
@@ -635,9 +635,9 @@ def metadata_filter(
     return results
 ```
 
-## 8.5 Pre-filtering vs post-filtering
+### 8.5 Pre-filtering vs post-filtering
 
-### Pre-filtering
+#### Pre-filtering
 
 Apply metadata filters before or during vector search.
 
@@ -666,7 +666,7 @@ Disadvantages:
 - Performance depends on database indexing and filter implementation.
 - Filtered ANN search can behave differently from unfiltered search.
 
-### Post-filtering
+#### Post-filtering
 
 Perform vector search first, then remove records that fail the filters.
 
@@ -701,9 +701,9 @@ Disadvantages:
 
 ---
 
-# 9. Top-K Retrieval
+## 9. Top-K Retrieval
 
-## 9.1 Definition
+### 9.1 Definition
 
 Top-K retrieval selects the K highest-ranked results from the search operation.
 
@@ -727,7 +727,7 @@ Rank 4: Secure session management
 Rank 5: OAuth token management
 ```
 
-## 9.2 Mathematical definition
+### 9.2 Mathematical definition
 
 Let the candidate collection be:
 
@@ -745,7 +745,7 @@ TopK(q)=
 \ s(q,d_i)
 \]
 
-## 9.3 Choosing K
+### 9.3 Choosing K
 
 | K      | Behavior                        | Risk                          |
 | ------ | ------------------------------- | ----------------------------- |
@@ -767,7 +767,7 @@ The best K depends on:
 - LLM context budget.
 - Retrieval evaluation results.
 
-## 9.4 Python example
+### 9.4 Python example
 
 ```python
 def top_k_retrieval(scored_documents, k=5):
@@ -780,7 +780,7 @@ def top_k_retrieval(scored_documents, k=5):
     return ranked[:k]
 ```
 
-## 9.5 Common mistake
+### 9.5 Common mistake
 
 A larger K does not automatically produce better answers.
 
@@ -796,9 +796,9 @@ Tune K using evaluation data rather than intuition alone.
 
 ---
 
-# 10. Similarity Threshold Retrieval
+## 10. Similarity Threshold Retrieval
 
-## 10.1 Definition
+### 10.1 Definition
 
 Threshold retrieval returns only candidates whose scores satisfy a configured relevance threshold.
 
@@ -813,7 +813,7 @@ Document C = 0.62  -> Reject
 Document D = 0.41  -> Reject
 ```
 
-## 10.2 Mathematical definition
+### 10.2 Mathematical definition
 
 For similarity score \(s(q,d)\):
 
@@ -825,7 +825,7 @@ Where:
 
 - \(\tau\) = configured threshold.
 
-## 10.3 Why thresholds are useful
+### 10.3 Why thresholds are useful
 
 Top-K always attempts to return K results, even when no candidate is sufficiently relevant.
 
@@ -840,7 +840,7 @@ Else:
     Say that sufficient evidence was not found.
 ```
 
-## 10.4 Threshold limitations
+### 10.4 Threshold limitations
 
 A threshold such as `0.70` is not universally meaningful.
 
@@ -855,7 +855,7 @@ Scores vary according to:
 
 Some vector databases expose distance, while others expose similarity or transformed scores. Confirm the exact semantics before applying a threshold.
 
-## 10.5 Combined Top-K and threshold
+### 10.5 Combined Top-K and threshold
 
 ```python
 def retrieve_with_threshold(
@@ -881,9 +881,9 @@ This approach provides both a maximum result count and a minimum acceptance scor
 
 ---
 
-# 11. Maximum Marginal Relevance (MMR)
+## 11. Maximum Marginal Relevance (MMR)
 
-## 11.1 Problem: Redundant retrieval
+### 11.1 Problem: Redundant retrieval
 
 Suppose a query asks:
 
@@ -901,7 +901,7 @@ These documents may all be relevant, but several contain overlapping information
 
 A context containing five nearly identical passages may be less useful than one containing complementary evidence.
 
-## 11.2 Definition
+### 11.2 Definition
 
 Maximum Marginal Relevance selects documents that balance:
 
@@ -910,7 +910,7 @@ Maximum Marginal Relevance selects documents that balance:
 
 MMR is a selection method, not simply another similarity metric.
 
-## 11.3 Formula
+### 11.3 Formula
 
 \[
 MMR(d)=
@@ -943,7 +943,7 @@ lambda = 0.0  -> Prioritize diversity
 
 The best value should be evaluated on the target dataset.
 
-## 11.4 MMR algorithm
+### 11.4 MMR algorithm
 
 ```text
 Input:
@@ -967,7 +967,7 @@ Repeat K times:
 Return S
 ```
 
-## 11.5 Python implementation
+### 11.5 Python implementation
 
 ```python
 import numpy as np
@@ -1033,7 +1033,7 @@ def mmr(
     return selected
 ```
 
-## 11.6 When to use MMR
+### 11.6 When to use MMR
 
 Use MMR when:
 
@@ -1047,9 +1047,9 @@ Avoid assuming MMR is always better. For narrow factual queries, the highest-rel
 
 ---
 
-# 12. Parent-Child Retrieval
+## 12. Parent-Child Retrieval
 
-## 12.1 Problem
+### 12.1 Problem
 
 Small chunks improve matching precision, but they can lose surrounding context.
 
@@ -1077,7 +1077,7 @@ Chunk 3: The tree remains balanced.
 
 Chunk 2 is difficult to interpret without its surrounding section.
 
-## 12.2 Definition
+### 12.2 Definition
 
 Parent-child retrieval indexes smaller child chunks but retrieves their larger parent section when a child matches.
 
@@ -1103,7 +1103,7 @@ Original Document
  Larger Context
 ```
 
-## 12.3 Example data model
+### 12.3 Example data model
 
 Child chunk:
 
@@ -1127,7 +1127,7 @@ Parent:
 }
 ```
 
-## 12.4 Retrieval workflow
+### 12.4 Retrieval workflow
 
 1. Embed and index child chunks.
 2. Search the vector index.
@@ -1137,21 +1137,21 @@ Parent:
 6. Deduplicate parents.
 7. Assemble the context.
 
-## 12.5 Advantages
+### 12.5 Advantages
 
 - Fine-grained retrieval.
 - Better contextual completeness.
 - Preserves document structure.
 - Useful for manuals, technical documentation, and books.
 
-## 12.6 Disadvantages
+### 12.6 Disadvantages
 
 - Parent sections may be too large.
 - Multiple child matches may resolve to the same parent.
 - Parent storage and lookup add complexity.
 - Large parent sections can consume the context budget.
 
-## 12.7 Implementation concept
+### 12.7 Implementation concept
 
 ```python
 def retrieve_parent_context(
@@ -1177,9 +1177,9 @@ A production implementation should also enforce document permissions, context li
 
 ---
 
-# 13. Hierarchical Retrieval
+## 13. Hierarchical Retrieval
 
-## 13.1 Definition
+### 13.1 Definition
 
 Hierarchical retrieval organizes information at multiple levels and progressively narrows the search.
 
@@ -1199,7 +1199,7 @@ Knowledge Base
                                +-- Chunk
 ```
 
-## 13.2 Retrieval process
+### 13.2 Retrieval process
 
 ```text
 User Query
@@ -1223,7 +1223,7 @@ Chunk-Level Retrieval
 Final Evidence
 ```
 
-## 13.3 Example
+### 13.3 Example
 
 User query:
 
@@ -1260,14 +1260,14 @@ Token Reuse Detection
 
 The system retrieves specific evidence from the most relevant branch.
 
-## 13.4 Advantages
+### 13.4 Advantages
 
 - Efficient navigation of large document collections.
 - Preserves relationships between sections.
 - Useful for large books and documentation repositories.
 - Can reduce irrelevant search space.
 
-## 13.5 Limitations
+### 13.5 Limitations
 
 - Requires reliable document structure.
 - Errors at an upper level can exclude relevant lower-level chunks.
@@ -1276,9 +1276,9 @@ The system retrieves specific evidence from the most relevant branch.
 
 ---
 
-# 14. Multi-Stage Retrieval
+## 14. Multi-Stage Retrieval
 
-## 14.1 Definition
+### 14.1 Definition
 
 Multi-stage retrieval uses multiple retrieval and selection stages.
 
@@ -1306,7 +1306,7 @@ A common architecture separates candidate generation from candidate refinement.
               Context Builder
 ```
 
-## 14.2 Stage 1: Candidate generation
+### 14.2 Stage 1: Candidate generation
 
 Retrieve a relatively broad candidate set.
 
@@ -1318,7 +1318,7 @@ Initial retrieval K = 50
 
 The purpose is to avoid missing relevant evidence.
 
-## 14.3 Stage 2: Candidate refinement
+### 14.3 Stage 2: Candidate refinement
 
 Apply additional selection:
 
@@ -1343,7 +1343,7 @@ Rerank candidates
 Select 8 final chunks
 ```
 
-## 14.4 Why separate stages?
+### 14.4 Why separate stages?
 
 The first stage optimizes candidate recall.
 
@@ -1351,7 +1351,7 @@ The later stage improves the precision and usefulness of the selected context.
 
 An inexpensive retrieval algorithm can identify candidates, while a more expensive model can evaluate a smaller candidate set.
 
-## 14.5 Example configuration
+### 14.5 Example configuration
 
 ```python
 RETRIEVAL_CONFIG = {
@@ -1367,9 +1367,9 @@ These values are illustrative. Benchmark them against the actual workload.
 
 ---
 
-# 15. Multi-Vector Retrieval
+## 15. Multi-Vector Retrieval
 
-## 15.1 Definition
+### 15.1 Definition
 
 Multi-vector retrieval represents a document using multiple vectors instead of a single document embedding.
 
@@ -1385,7 +1385,7 @@ A document can contain several types of information:
 
 A single vector may not represent every aspect equally well.
 
-## 15.2 Architecture
+### 15.2 Architecture
 
 ```text
                   Document
@@ -1404,7 +1404,7 @@ A single vector may not represent every aspect equally well.
                Vector Index
 ```
 
-## 15.3 Example
+### 15.3 Example
 
 A software manual contains:
 
@@ -1424,7 +1424,7 @@ Redis memory eviction policies.
 
 Separate representations may help retrieve the document for different kinds of queries.
 
-## 15.4 Common strategies
+### 15.4 Common strategies
 
 | Strategy         | Description                                      |
 | ---------------- | ------------------------------------------------ |
@@ -1435,7 +1435,7 @@ Separate representations may help retrieve the document for different kinds of q
 | Late interaction | Compare token-level or multiple document vectors |
 | Field-based      | Search different semantic fields separately      |
 
-## 15.5 Challenges
+### 15.5 Challenges
 
 - Increased storage.
 - More complex indexing.
@@ -1448,7 +1448,7 @@ Use multi-vector retrieval when the document structure or retrieval requirements
 
 ---
 
-# 16. Retrieval by Document Type
+## 16. Retrieval by Document Type
 
 Different data types require different retrieval strategies.
 
@@ -1465,7 +1465,7 @@ Different data types require different retrieval strategies.
 | Audio transcripts       | Dense + lexical                       |
 | API documentation       | Exact identifier search + dense       |
 
-### Example: Source-code retrieval
+#### Example: Source-code retrieval
 
 Query:
 
@@ -1484,7 +1484,7 @@ Pure vector search is often insufficient for source code because exact symbols, 
 
 ---
 
-# 17. Retrieval Strategy Selection
+## 17. Retrieval Strategy Selection
 
 A retrieval system should choose methods according to the query and data characteristics.
 
@@ -1505,9 +1505,9 @@ These are starting recommendations. The actual choice should be determined by re
 
 ---
 
-# 18. Candidate Deduplication
+## 18. Candidate Deduplication
 
-## 18.1 Why deduplication is necessary
+### 18.1 Why deduplication is necessary
 
 A retrieval system may return:
 
@@ -1518,7 +1518,7 @@ A retrieval system may return:
 
 Duplicate context wastes tokens and can distort answer generation.
 
-## 18.2 Exact deduplication
+### 18.2 Exact deduplication
 
 ```python
 def deduplicate_by_id(results):
@@ -1537,7 +1537,7 @@ def deduplicate_by_id(results):
     return output
 ```
 
-## 18.3 Content-based deduplication
+### 18.3 Content-based deduplication
 
 ```python
 import hashlib
@@ -1570,7 +1570,7 @@ Exact deduplication does not remove near-duplicates. Semantic deduplication requ
 
 ---
 
-# 19. Retrieval Result Fusion
+## 19. Retrieval Result Fusion
 
 When multiple retrieval methods produce candidate lists, their results need to be combined.
 
@@ -1588,7 +1588,7 @@ A fusion method can combine their rankings.
 
 One common method is Reciprocal Rank Fusion (RRF).
 
-## 19.1 RRF formula
+### 19.1 RRF formula
 
 \[
 RRF(d)=
@@ -1604,7 +1604,7 @@ Where:
 
 RRF uses ranks instead of requiring raw scores from different systems to share the same scale.
 
-## 19.2 Python implementation
+### 19.2 Python implementation
 
 ```python
 from collections import defaultdict
@@ -1648,7 +1648,7 @@ RRF is a fusion algorithm. It is not itself a dense or sparse retrieval method.
 
 ---
 
-# 20. Production Retrieval Architecture
+## 20. Production Retrieval Architecture
 
 A robust retrieval pipeline can look like this:
 
@@ -1705,7 +1705,7 @@ Authorization must be enforced before any unauthorized content can enter the gen
 
 ---
 
-# 21. Production Implementation Using Qdrant
+## 21. Production Implementation Using Qdrant
 
 Install dependencies:
 
@@ -1713,7 +1713,7 @@ Install dependencies:
 pip install qdrant-client sentence-transformers
 ```
 
-## 21.1 Initialize the vector database
+### 21.1 Initialize the vector database
 
 ```python
 from qdrant_client import QdrantClient, models
@@ -1740,9 +1740,11 @@ client.create_collection(
 
 For a persistent deployment, configure Qdrant storage, authentication, networking, and backups appropriately. Do not recreate an existing collection blindly.
 
-## 21.2 Index documents
+### 21.2 Index documents
 
 ```python
+from qdrant_client import models
+
 documents = [
     {
         "id": 1,
@@ -1790,7 +1792,7 @@ client.upsert(
 )
 ```
 
-## 21.3 Dense retrieval with filtering
+### 21.3 Dense retrieval with filtering
 
 ```python
 def retrieve_qdrant(
@@ -1853,13 +1855,13 @@ For a real application, create payload indexes for frequently filtered fields an
 
 ---
 
-# 22. Retrieval Quality Evaluation
+## 22. Retrieval Quality Evaluation
 
 Retrieval quality must be measured independently from final answer quality.
 
 A good LLM cannot reliably answer from evidence that the retrieval system failed to find.
 
-## 22.1 Recall@K
+### 22.1 Recall@K
 
 Measures the proportion of relevant documents found within the first K results.
 
@@ -1881,7 +1883,7 @@ Relevant documents found in top 5 = 4
 Recall@5 = 4 / 10 = 0.40
 ```
 
-## 22.2 Precision@K
+### 22.2 Precision@K
 
 Measures the proportion of the first K retrieved documents that are relevant.
 
@@ -1903,7 +1905,7 @@ Relevant documents = 3
 Precision@5 = 3 / 5 = 0.60
 ```
 
-## 22.3 Mean Reciprocal Rank (MRR)
+### 22.3 Mean Reciprocal Rank (MRR)
 
 MRR evaluates how early the first relevant result appears.
 
@@ -1916,7 +1918,7 @@ MRR=
 
 Here, \(rank_i\) is the position of the first relevant result for query \(i\).
 
-## 22.4 nDCG
+### 22.4 nDCG
 
 Normalized Discounted Cumulative Gain evaluates ranking quality using graded relevance.
 
@@ -1936,13 +1938,13 @@ Where:
 - \(rel_i\) = relevance grade at position \(i\).
 - \(IDCG\) = ideal DCG.
 
-## 22.5 Context coverage
+### 22.5 Context coverage
 
 Measures whether the retrieved context contains the evidence necessary to answer the question.
 
 This is particularly useful for RAG because a document can be semantically relevant without containing the actual answer.
 
-## 22.6 Retrieval evaluation dataset
+### 22.6 Retrieval evaluation dataset
 
 Build a dataset containing:
 
@@ -1962,7 +1964,7 @@ Build a dataset containing:
 
 Use this dataset to compare retrieval methods consistently.
 
-## 22.7 Evaluation comparison
+### 22.7 Evaluation comparison
 
 | Method             | Recall@K | Precision@K | MRR     | nDCG    |
 | ------------------ | -------- | ----------- | ------- | ------- |
@@ -1976,9 +1978,9 @@ Do not assume a method is superior without testing it on representative queries.
 
 ---
 
-# 23. Retrieval Optimization
+## 23. Retrieval Optimization
 
-## 23.1 Optimize candidate count
+### 23.1 Optimize candidate count
 
 Use a broad enough candidate set to capture relevant evidence, but not an unnecessarily large one.
 
@@ -1993,7 +1995,7 @@ Candidate K = 100
 
 Compare recall, latency, and downstream ranking quality.
 
-## 23.2 Optimize metadata indexes
+### 23.2 Optimize metadata indexes
 
 Frequently used filter fields should have appropriate indexes in the database.
 
@@ -2005,7 +2007,7 @@ Examples:
 - source
 - created_at
 
-## 23.3 Optimize embedding generation
+### 23.3 Optimize embedding generation
 
 - Batch document embedding.
 - Cache repeated query embeddings where appropriate.
@@ -2014,7 +2016,7 @@ Examples:
 - Track embedding model versions.
 - Re-embed when changing incompatible embedding models.
 
-## 23.4 Optimize result selection
+### 23.4 Optimize result selection
 
 - Deduplicate repeated chunks.
 - Limit results per parent document.
@@ -2023,7 +2025,7 @@ Examples:
 - Enforce context-token budgets.
 - Preserve source and chunk references.
 
-## 23.5 Optimize latency
+### 23.5 Optimize latency
 
 Measure:
 
@@ -2042,7 +2044,7 @@ Optimize the actual bottleneck rather than assuming vector search is always the 
 
 ---
 
-# 24. Common Retrieval Failures
+## 24. Common Retrieval Failures
 
 | Failure                        | Root cause                             | Possible solution                  |
 | ------------------------------ | -------------------------------------- | ---------------------------------- |
@@ -2060,9 +2062,9 @@ Optimize the actual bottleneck rather than assuming vector search is always the 
 
 ---
 
-# 25. Advanced Retrieval Concepts
+## 25. Advanced Retrieval Concepts
 
-## 25.1 Query-adaptive retrieval
+### 25.1 Query-adaptive retrieval
 
 Different questions may need different retrieval strategies.
 
@@ -2084,7 +2086,7 @@ Example:
 
 A query classifier can select a retrieval configuration, but it should be evaluated for routing errors and fallback behavior.
 
-## 25.2 Multi-hop retrieval
+### 25.2 Multi-hop retrieval
 
 Some questions require evidence from multiple documents.
 
@@ -2122,7 +2124,7 @@ Combined Evidence
 
 Multi-hop retrieval should have a maximum iteration count, latency budget, and safeguards against repeated searches.
 
-## 25.3 Query decomposition
+### 25.3 Query decomposition
 
 Complex questions can be split into smaller information needs.
 
@@ -2142,7 +2144,7 @@ Retrieve evidence for each part and combine it while preserving source attributi
 
 Query decomposition is a retrieval orchestration technique. More advanced query transformation methods are covered in Chapter 12.
 
-## 25.4 Context-aware retrieval
+### 25.4 Context-aware retrieval
 
 Retrieval can use conversation context to resolve references.
 
@@ -2160,7 +2162,7 @@ The second query should be interpreted with Redis as the subject.
 
 The system can use conversation state to resolve the query without blindly appending the entire conversation history to the search string.
 
-## 25.5 Retrieval with access control
+### 25.5 Retrieval with access control
 
 For multi-tenant systems, retrieval must enforce:
 
@@ -2187,7 +2189,7 @@ Never accept a client-supplied tenant identifier as sufficient authorization.
 
 ---
 
-# 26. Suggested Project Structure
+## 26. Suggested Project Structure
 
 ```text
 rag-retrieval/
@@ -2237,7 +2239,7 @@ rag-retrieval/
 └── README.md
 ```
 
-### Module responsibilities
+#### Module responsibilities
 
 | Module                 | Responsibility              |
 | ---------------------- | --------------------------- |
@@ -2254,93 +2256,93 @@ rag-retrieval/
 
 ---
 
-# 27. Interview Questions and Answers
+## 27. Interview Questions and Answers
 
-### Q1. What is retrieval in RAG?
+#### Q1. What is retrieval in RAG?
 
 Retrieval is the process of identifying and selecting relevant evidence from an external knowledge base to provide context for LLM generation.
 
-### Q2. What is the difference between dense and sparse retrieval?
+#### Q2. What is the difference between dense and sparse retrieval?
 
 Dense retrieval uses semantic vector representations. Sparse retrieval uses term-based representations, such as TF-IDF or BM25. Dense search handles semantic similarity, while sparse search is strong at matching exact terminology.
 
-### Q3. Why is BM25 important in RAG?
+#### Q3. Why is BM25 important in RAG?
 
 BM25 provides strong lexical retrieval, particularly for exact terms, identifiers, technical vocabulary, and cases where semantic embeddings may miss important words.
 
-### Q4. What is Top-K retrieval?
+#### Q4. What is Top-K retrieval?
 
 It returns the K highest-ranked candidates from a search operation.
 
-### Q5. What is similarity thresholding?
+#### Q5. What is similarity thresholding?
 
 It removes candidates that fail a configured relevance-score threshold. Unlike Top-K alone, it can return fewer than K results.
 
-### Q6. What is MMR?
+#### Q6. What is MMR?
 
 Maximum Marginal Relevance balances query relevance with diversity among selected documents, helping reduce redundant context.
 
-### Q7. What is parent-child retrieval?
+#### Q7. What is parent-child retrieval?
 
 It indexes smaller child chunks for precise matching and retrieves their larger parent sections to preserve context.
 
-### Q8. What is hierarchical retrieval?
+#### Q8. What is hierarchical retrieval?
 
 It searches information at multiple levels, such as document, chapter, section, and paragraph, progressively narrowing the search.
 
-### Q9. What is multi-stage retrieval?
+#### Q9. What is multi-stage retrieval?
 
 It separates broad candidate generation from later refinement and ranking, often using a cheaper retriever followed by a more expensive ranking model.
 
-### Q10. What is multi-vector retrieval?
+#### Q10. What is multi-vector retrieval?
 
 It represents different aspects of a document using multiple vectors, such as title, summary, passages, or multimodal content.
 
-### Q11. Why combine dense and sparse retrieval?
+#### Q11. Why combine dense and sparse retrieval?
 
 The two approaches have complementary strengths. Dense retrieval captures semantic relationships, while sparse retrieval captures exact vocabulary and identifiers.
 
-### Q12. Why is deduplication important?
+#### Q12. Why is deduplication important?
 
 Duplicate passages waste context tokens, increase redundancy, and can reduce the quality of the evidence presented to the LLM.
 
-### Q13. What is the difference between pre-filtering and post-filtering?
+#### Q13. What is the difference between pre-filtering and post-filtering?
 
 Pre-filtering applies constraints before or during search. Post-filtering removes candidates after retrieval. Pre-filtering is often more efficient and is important for authorization enforcement.
 
-### Q14. What is Recall@K?
+#### Q14. What is Recall@K?
 
 The fraction of all known relevant documents retrieved in the first K results.
 
-### Q15. What is Precision@K?
+#### Q15. What is Precision@K?
 
 The fraction of the first K retrieved documents that are relevant.
 
-### Q16. Why can increasing K reduce answer quality?
+#### Q16. Why can increasing K reduce answer quality?
 
 A larger candidate set can introduce irrelevant or repetitive context, consume more tokens, and distract the LLM.
 
-### Q17. What is multi-hop retrieval?
+#### Q17. What is multi-hop retrieval?
 
 It performs additional retrieval steps when answering a question requires evidence from multiple documents or different information sources.
 
-### Q18. How do you secure a multi-tenant RAG retrieval system?
+#### Q18. How do you secure a multi-tenant RAG retrieval system?
 
 Resolve the authenticated user's tenant and permissions on the server, apply mandatory access filters during retrieval, and validate the returned evidence before passing it to the LLM.
 
-### Q19. Is MMR a replacement for reranking?
+#### Q19. Is MMR a replacement for reranking?
 
 No. MMR selects a diverse set of results based on relevance and redundancy. A reranker evaluates query-document relevance using a more expressive ranking model. They solve related but different problems.
 
-### Q20. How would you optimize retrieval for a production RAG system?
+#### Q20. How would you optimize retrieval for a production RAG system?
 
 Build a representative evaluation dataset, measure recall and ranking quality, compare dense and sparse retrieval, tune candidate counts and filters, reduce duplication, profile latency, and add reranking where it produces measurable improvements.
 
 ---
 
-# 28. Practical Assignments
+## 28. Practical Assignments
 
-## Assignment 1 — Dense Retrieval
+### Assignment 1 — Dense Retrieval
 
 - [ ] Build a document collection of at least 100 passages.
 - [ ] Generate document embeddings.
@@ -2348,14 +2350,14 @@ Build a representative evaluation dataset, measure recall and ranking quality, c
 - [ ] Return Top-5 results.
 - [ ] Save query, result, and score.
 
-## Assignment 2 — BM25
+### Assignment 2 — BM25
 
 - [ ] Implement BM25.
 - [ ] Test exact keyword queries.
 - [ ] Test identifiers and technical terms.
 - [ ] Compare against dense retrieval.
 
-## Assignment 3 — Metadata Filtering
+### Assignment 3 — Metadata Filtering
 
 - [ ] Add category metadata.
 - [ ] Add document-source metadata.
@@ -2363,14 +2365,14 @@ Build a representative evaluation dataset, measure recall and ranking quality, c
 - [ ] Implement tenant-based filtering.
 - [ ] Write tests for unauthorized access attempts.
 
-## Assignment 4 — MMR
+### Assignment 4 — MMR
 
 - [ ] Implement MMR.
 - [ ] Compare it with ordinary Top-K.
 - [ ] Measure duplicate reduction.
 - [ ] Evaluate relevance loss, if any.
 
-## Assignment 5 — Parent-Child Retrieval
+### Assignment 5 — Parent-Child Retrieval
 
 - [ ] Split documents into parent sections.
 - [ ] Create smaller child chunks.
@@ -2379,7 +2381,7 @@ Build a representative evaluation dataset, measure recall and ranking quality, c
 - [ ] Fetch parent context.
 - [ ] Compare answer quality.
 
-## Assignment 6 — Retrieval Evaluation
+### Assignment 6 — Retrieval Evaluation
 
 - [ ] Create 50 representative queries.
 - [ ] Label relevant chunk IDs.
@@ -2389,7 +2391,7 @@ Build a representative evaluation dataset, measure recall and ranking quality, c
 - [ ] Calculate nDCG.
 - [ ] Compare all retrieval configurations.
 
-## Assignment 7 — Production Pipeline
+### Assignment 7 — Production Pipeline
 
 Build:
 
@@ -2437,23 +2439,23 @@ Requirements:
 
 ---
 
-# 29. Chapter Completion Checklist
+## 29. Chapter Completion Checklist
 
-### Fundamentals
+#### Fundamentals
 
 - [ ] Understand retrieval architecture.
 - [ ] Distinguish retrieval from similarity search.
 - [ ] Understand dense and sparse retrieval.
 - [ ] Understand BM25 and TF-IDF.
 
-### Selection methods
+#### Selection methods
 
 - [ ] Implement Top-K.
 - [ ] Implement similarity thresholds.
 - [ ] Understand MMR.
 - [ ] Implement deduplication.
 
-### Advanced retrieval
+#### Advanced retrieval
 
 - [ ] Understand parent-child retrieval.
 - [ ] Understand hierarchical retrieval.
@@ -2461,7 +2463,7 @@ Requirements:
 - [ ] Understand multi-vector retrieval.
 - [ ] Understand multi-hop retrieval.
 
-### Production
+#### Production
 
 - [ ] Implement metadata filters.
 - [ ] Implement tenant-aware authorization.
@@ -2472,15 +2474,15 @@ Requirements:
 
 ---
 
-# 30. Recommended References
+## 30. Recommended References
 
-## Research papers
+### Research papers
 
 1. Robertson and Zaragoza — [The Probabilistic Relevance Framework: BM25 and Beyond](https://doi.org/10.1561/1500000019)
 2. Carbonell and Goldstein — [The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries](https://doi.org/10.1145/290941.291025)
 3. Lewis et al. — [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
 
-## Documentation
+### Documentation
 
 - [Qdrant Documentation](https://qdrant.tech/documentation/)
 - [Qdrant Query API](https://qdrant.tech/documentation/search/)
@@ -2491,7 +2493,7 @@ Requirements:
 
 ---
 
-# 31. Final Summary
+## 31. Final Summary
 
 Retrieval is the evidence-selection layer of a RAG system.
 
