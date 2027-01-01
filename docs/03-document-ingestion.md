@@ -4,7 +4,7 @@
 
 ---
 
-## 1. What Is Document Ingestion?
+# 1. What Is Document Ingestion?
 
 Document ingestion is the process of collecting data from different sources and converting it into a structured, searchable representation that can be used by a RAG pipeline.
 
@@ -12,7 +12,7 @@ A RAG system cannot retrieve useful information if its source documents are inco
 
 Document ingestion is therefore one of the most important stages of RAG engineering.
 
-### 1.1 Ingestion pipeline
+## 1.1 Ingestion pipeline
 
 ```mermaid
 flowchart TD
@@ -31,7 +31,7 @@ flowchart TD
     M --> N[Vector Database]
 ```
 
-### 1.2 Main objectives
+## 1.2 Main objectives
 
 - Collect documents from multiple sources.
 - Extract text and meaningful document structure.
@@ -46,11 +46,11 @@ flowchart TD
 
 ---
 
-## 2. Supported Document Sources
+# 2. Supported Document Sources
 
 A production RAG system may ingest data from multiple formats and systems.
 
-### 2.1 File-based sources
+## 2.1 File-based sources
 
 | Format     | Extension          | Typical ingestion method       |
 | ---------- | ------------------ | ------------------------------ |
@@ -67,7 +67,7 @@ A production RAG system may ingest data from multiple formats and systems.
 | EPUB       | `.epub`          | EPUB parser                    |
 | Images     | `.png`, `.jpg` | OCR or vision-based extraction |
 
-### 2.2 Enterprise sources
+## 2.2 Enterprise sources
 
 - Google Drive
 - SharePoint
@@ -80,7 +80,7 @@ A production RAG system may ingest data from multiple formats and systems.
 - Internal REST APIs
 - Enterprise knowledge bases
 
-### 2.3 Source connector architecture
+## 2.3 Source connector architecture
 
 A connector is responsible for retrieving content from a particular source.
 
@@ -104,11 +104,11 @@ A common document interface allows the downstream pipeline to work independently
 
 ---
 
-## 3. Document Data Model
+# 3. Document Data Model
 
 Before processing documents, define a consistent internal representation.
 
-### 3.1 Normalized document schema
+## 3.1 Normalized document schema
 
 ```python
 from dataclasses import dataclass, field
@@ -129,7 +129,7 @@ class Document:
     status: str = "pending"
 ```
 
-### 3.2 Example document
+## 3.2 Example document
 
 ```python
 document = Document(
@@ -147,7 +147,7 @@ document = Document(
 )
 ```
 
-### 3.3 Why a normalized schema matters
+## 3.3 Why a normalized schema matters
 
 Without normalization:
 
@@ -161,11 +161,11 @@ Use a stable internal document contract between ingestion and processing stages.
 
 ---
 
-## 4. File Detection and Validation
+# 4. File Detection and Validation
 
 Before parsing, identify whether the uploaded file is supported and safe to process.
 
-### 4.1 Validation requirements
+## 4.1 Validation requirements
 
 Validate:
 
@@ -182,7 +182,7 @@ Validate:
 
 Never trust the extension supplied by the client.
 
-### 4.2 Supported file validation
+## 4.2 Supported file validation
 
 ```python
 from pathlib import Path
@@ -213,7 +213,7 @@ def validate_file_size(
 
 This is a basic validation example. Production systems should also validate MIME types and file signatures, handle exceptions, and scan untrusted uploads.
 
-### 4.3 File size limits
+## 4.3 File size limits
 
 Large files can cause:
 
@@ -227,13 +227,13 @@ Use configurable limits and process large documents asynchronously.
 
 ---
 
-## 5. PDF Document Ingestion
+# 5. PDF Document Ingestion
 
 PDF is one of the most common formats in enterprise RAG systems.
 
 However, extracting text from a PDF is more complicated than reading a plain-text file.
 
-### 5.1 PDF categories
+## 5.1 PDF categories
 
 | PDF type        | Characteristics           | Processing approach      |
 | --------------- | ------------------------- | ------------------------ |
@@ -244,7 +244,7 @@ However, extracting text from a PDF is more complicated than reading a plain-tex
 | Table-heavy PDF | Contains important tables | Table extraction         |
 | Encrypted PDF   | Requires credentials      | Authorized decryption    |
 
-### 5.2 Extract text using PyMuPDF
+## 5.2 Extract text using PyMuPDF
 
 Install:
 
@@ -283,7 +283,7 @@ for page in pages:
     print(page["content"][:500])
 ```
 
-### 5.3 Preserve page-level metadata
+## 5.3 Preserve page-level metadata
 
 Do not combine all PDF pages into one string if page-level citations are important.
 
@@ -296,7 +296,7 @@ Preserve:
 - Extraction method.
 - Extraction timestamp.
 
-### 5.4 Extract layout information
+## 5.4 Extract layout information
 
 A PDF may contain:
 
@@ -312,7 +312,7 @@ Plain text extraction may not preserve reading order.
 
 For complex PDFs, consider layout-aware parsers such as Docling or Unstructured.
 
-### 5.5 Detect scanned PDFs
+## 5.5 Detect scanned PDFs
 
 A simple heuristic is to compare extracted text length with page count.
 
@@ -335,7 +335,7 @@ def detect_text_sparse_pdf(file_path: str) -> list[int]:
 
 This is only a heuristic. A page with a diagram or table may contain little text without being scanned.
 
-### 5.6 OCR processing
+## 5.6 OCR processing
 
 OCR means Optical Character Recognition.
 
@@ -378,7 +378,7 @@ def ocr_pdf_page(file_path: str, page_index: int) -> str:
         return pytesseract.image_to_string(image)
 ```
 
-### 5.7 OCR quality issues
+## 5.7 OCR quality issues
 
 OCR may introduce:
 
@@ -393,7 +393,7 @@ For high-quality RAG, evaluate OCR output against representative source document
 
 ---
 
-## 6. Word Document Ingestion
+# 6. Word Document Ingestion
 
 DOCX documents often contain more structure than plain text.
 
@@ -408,7 +408,7 @@ They can include:
 - Images.
 - Footnotes.
 
-### 6.1 Extract paragraphs
+## 6.1 Extract paragraphs
 
 Install:
 
@@ -434,7 +434,7 @@ def extract_docx(file_path: str) -> list[str]:
     return paragraphs
 ```
 
-### 6.2 Extract tables
+## 6.2 Extract tables
 
 ```python
 from docx import Document
@@ -459,7 +459,7 @@ def extract_docx_tables(file_path: str) -> list[list[list[str]]]:
     return extracted_tables
 ```
 
-### 6.3 Preserve headings
+## 6.3 Preserve headings
 
 Headings are important because they establish document hierarchy.
 
@@ -479,7 +479,7 @@ A structure-aware parser should preserve this hierarchy instead of flattening ev
 
 ---
 
-## 7. HTML and Web Ingestion
+# 7. HTML and Web Ingestion
 
 Web content often contains navigation elements and irrelevant text.
 
@@ -493,7 +493,7 @@ Typical noise includes:
 - Related article links.
 - Tracking elements.
 
-### 7.1 Extract HTML text
+## 7.1 Extract HTML text
 
 Install:
 
@@ -537,7 +537,7 @@ def extract_html(url: str) -> str:
     )
 ```
 
-### 7.2 Production considerations
+## 7.2 Production considerations
 
 The example above is a basic parser, not a complete web crawler.
 
@@ -555,7 +555,7 @@ A production web ingestion system should consider:
 - SSRF protection.
 - HTML size limits.
 
-### 7.3 URL canonicalization
+## 7.3 URL canonicalization
 
 The following URLs may refer to the same resource:
 
@@ -571,11 +571,11 @@ Do not blindly remove all query parameters because some websites use them to ide
 
 ---
 
-## 8. CSV and Excel Ingestion
+# 8. CSV and Excel Ingestion
 
 Structured data needs different handling from ordinary prose.
 
-### 8.1 CSV extraction
+## 8.1 CSV extraction
 
 ```python
 import csv
@@ -598,7 +598,7 @@ def extract_csv(file_path: str) -> list[dict]:
     return records
 ```
 
-### 8.2 Excel extraction
+## 8.2 Excel extraction
 
 Install:
 
@@ -632,7 +632,7 @@ def extract_excel(file_path: str) -> dict:
     return extracted
 ```
 
-### 8.3 Convert rows into searchable documents
+## 8.3 Convert rows into searchable documents
 
 Example source:
 
@@ -655,7 +655,7 @@ Price: 72000
 
 Preserve column names and units. Avoid creating chunks that contain values without their associated column labels.
 
-### 8.4 Structured data retrieval
+## 8.4 Structured data retrieval
 
 For relational or highly structured data, SQL queries may be more appropriate than embedding every row.
 
@@ -667,9 +667,9 @@ A RAG architecture can combine:
 
 ---
 
-## 9. JSON and XML Ingestion
+# 9. JSON and XML Ingestion
 
-### 9.1 JSON extraction
+## 9.1 JSON extraction
 
 ```python
 import json
@@ -680,7 +680,7 @@ def extract_json(file_path: str):
         return json.load(file)
 ```
 
-### 9.2 Flatten nested JSON
+## 9.2 Flatten nested JSON
 
 Input:
 
@@ -702,7 +702,7 @@ Department: Engineering
 Skills: Python, RAG
 ```
 
-### 9.3 XML extraction
+## 9.3 XML extraction
 
 ```python
 import xml.etree.ElementTree as ET
@@ -722,13 +722,13 @@ For production systems, validate XML parsing configuration and disable unsafe ex
 
 ---
 
-## 10. Image and Multimodal Document Ingestion
+# 10. Image and Multimodal Document Ingestion
 
 Some documents contain valuable information in images, charts, diagrams, and screenshots.
 
 Text-only extraction may discard this information.
 
-### 10.1 Multimodal ingestion pipeline
+## 10.1 Multimodal ingestion pipeline
 
 ```mermaid
 flowchart TD
@@ -746,7 +746,7 @@ flowchart TD
     J --> K
 ```
 
-### 10.2 Image ingestion methods
+## 10.2 Image ingestion methods
 
 | Method                 | Purpose                           |
 | ---------------------- | --------------------------------- |
@@ -757,7 +757,7 @@ flowchart TD
 | Table extraction       | Recover table structure           |
 | Diagram parsing        | Identify relationships and labels |
 
-### 10.3 Image metadata
+## 10.3 Image metadata
 
 ```python
 image_metadata = {
@@ -774,11 +774,11 @@ Store a reference to the original image and its page location so the answer can 
 
 ---
 
-## 11. Text Normalization and Cleaning
+# 11. Text Normalization and Cleaning
 
 Extracted text often contains noise.
 
-### 11.1 Common normalization tasks
+## 11.1 Common normalization tasks
 
 - Unicode normalization.
 - Whitespace normalization.
@@ -791,7 +791,7 @@ Extracted text often contains noise.
 - Preserving code formatting.
 - Preserving mathematical expressions.
 
-### 11.2 Unicode normalization
+## 11.2 Unicode normalization
 
 ```python
 import unicodedata
@@ -803,7 +803,7 @@ def normalize_unicode(text: str) -> str:
 
 Unicode normalization helps maintain consistent representations of equivalent characters.
 
-### 11.3 Whitespace normalization
+## 11.3 Whitespace normalization
 
 ```python
 import re
@@ -819,7 +819,7 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 ```
 
-### 11.4 Header and footer removal
+## 11.4 Header and footer removal
 
 Repeated headers and footers can reduce retrieval quality.
 
@@ -833,7 +833,7 @@ A practical approach:
 
 Do not remove a repeated line simply because it occurs frequently. It might be a section title, legal notice, or important warning.
 
-### 11.5 Preserve code and technical notation
+## 11.5 Preserve code and technical notation
 
 For technical documents, preserve:
 
@@ -856,11 +856,11 @@ Aggressive cleaning that removes `/`, `{}`, `_`, or punctuation may damage the i
 
 ---
 
-## 12. Metadata Extraction
+# 12. Metadata Extraction
 
 Metadata provides information about the document beyond its textual content.
 
-### 12.1 Metadata categories
+## 12.1 Metadata categories
 
 | Category       | Examples                  |
 | -------------- | ------------------------- |
@@ -874,7 +874,7 @@ Metadata provides information about the document beyond its textual content.
 | Processing     | parser, extraction_status |
 | Versioning     | version, content_hash     |
 
-### 12.2 Metadata extraction example
+## 12.2 Metadata extraction example
 
 ```python
 from pathlib import Path
@@ -899,7 +899,7 @@ def build_metadata(file_path: str) -> dict:
     }
 ```
 
-### 12.3 Metadata vs content
+## 12.3 Metadata vs content
 
 Do not confuse metadata with document content.
 
@@ -920,11 +920,11 @@ The content contains the information being searched. Metadata describes its orig
 
 ---
 
-## 13. Deduplication
+# 13. Deduplication
 
 Duplicate documents increase storage costs and can distort retrieval rankings.
 
-### 13.1 Types of duplicates
+## 13.1 Types of duplicates
 
 | Type                 | Description                             |
 | -------------------- | --------------------------------------- |
@@ -935,7 +935,7 @@ Duplicate documents increase storage costs and can distort retrieval rankings.
 | Chunk duplicate      | Identical extracted chunks              |
 | Formatting duplicate | Same content with different formatting  |
 
-### 13.2 Hash-based deduplication
+## 13.2 Hash-based deduplication
 
 ```python
 import hashlib
@@ -958,7 +958,7 @@ SHA-256 detects exact byte-level duplicates.
 
 For extracted text, calculate a normalized content hash separately.
 
-### 13.3 Near-duplicate detection
+## 13.3 Near-duplicate detection
 
 Near duplicates require more advanced techniques:
 
@@ -985,13 +985,13 @@ Use near-duplicate detection carefully. Similar documents may contain important 
 
 ---
 
-## 14. Document Versioning and Change Detection
+# 14. Document Versioning and Change Detection
 
 Enterprise knowledge changes over time.
 
 A RAG system must avoid returning obsolete information.
 
-### 14.1 Version tracking
+## 14.1 Version tracking
 
 ```python
 document_record = {
@@ -1003,7 +1003,7 @@ document_record = {
 }
 ```
 
-### 14.2 Change detection pipeline
+## 14.2 Change detection pipeline
 
 ```mermaid
 flowchart TD
@@ -1018,7 +1018,7 @@ flowchart TD
     I --> J[Update Document Manifest]
 ```
 
-### 14.3 Important versioning strategies
+## 14.3 Important versioning strategies
 
 - Stable document IDs.
 - Versioned content hashes.
@@ -1028,7 +1028,7 @@ flowchart TD
 - Atomic index updates.
 - Rollback support.
 
-### 14.4 Avoid partial document updates
+## 14.4 Avoid partial document updates
 
 If a document has 100 chunks and processing fails after updating 40, the index can become inconsistent.
 
@@ -1045,11 +1045,11 @@ The exact atomicity mechanism depends on the storage system.
 
 ---
 
-## 15. Incremental Ingestion
+# 15. Incremental Ingestion
 
 Incremental ingestion processes only new or changed content.
 
-### 15.1 Full ingestion vs incremental ingestion
+## 15.1 Full ingestion vs incremental ingestion
 
 | Full ingestion                | Incremental ingestion                 |
 | ----------------------------- | ------------------------------------- |
@@ -1058,7 +1058,7 @@ Incremental ingestion processes only new or changed content.
 | Higher repeated compute cost  | Lower repeated compute cost           |
 | Useful for initial indexing   | Useful for production synchronization |
 
-### 15.2 Incremental ingestion workflow
+## 15.2 Incremental ingestion workflow
 
 1. Retrieve the source document list.
 2. Compare source revision or content hash.
@@ -1070,7 +1070,7 @@ Incremental ingestion processes only new or changed content.
 8. Update the vector index.
 9. Record ingestion status.
 
-### 15.3 Change tracking fields
+## 15.3 Change tracking fields
 
 ```python
 sync_state = {
@@ -1086,11 +1086,11 @@ Use source-native revision IDs or change tokens when available. They can be more
 
 ---
 
-## 16. Asynchronous Ingestion Architecture
+# 16. Asynchronous Ingestion Architecture
 
 Large document collections should not block API requests while parsing and indexing.
 
-### 16.1 Queue-based architecture
+## 16.1 Queue-based architecture
 
 ```mermaid
 flowchart TD
@@ -1109,7 +1109,7 @@ flowchart TD
     M --> N[Client Status API]
 ```
 
-### 16.2 Why use a queue?
+## 16.2 Why use a queue?
 
 - Decouples uploads from processing.
 - Supports retries.
@@ -1118,7 +1118,7 @@ flowchart TD
 - Handles ingestion spikes.
 - Supports failure isolation.
 
-### 16.3 Job status model
+## 16.3 Job status model
 
 ```python
 job = {
@@ -1147,7 +1147,7 @@ FAILED
 CANCELLED
 ```
 
-### 16.4 Retry strategy
+## 16.4 Retry strategy
 
 Use exponential backoff for transient failures.
 
@@ -1161,7 +1161,7 @@ Add jitter to reduce synchronized retries.
 
 Do not retry permanent failures such as unsupported file formats indefinitely.
 
-### 16.5 Idempotency
+## 16.5 Idempotency
 
 A repeated job should not create duplicate documents or chunks.
 
@@ -1176,9 +1176,9 @@ Use:
 
 ---
 
-## 17. Ingestion Error Handling
+# 17. Ingestion Error Handling
 
-### 17.1 Common errors
+## 17.1 Common errors
 
 | Error              | Possible cause            | Handling                     |
 | ------------------ | ------------------------- | ---------------------------- |
@@ -1193,7 +1193,7 @@ Use:
 | Permission error   | Connector access expired  | Refresh credentials or alert |
 | Duplicate file     | Repeated upload           | Skip or version              |
 
-### 17.2 Dead-letter queue
+## 17.2 Dead-letter queue
 
 A dead-letter queue stores jobs that cannot be processed successfully after the retry policy is exhausted.
 
@@ -1207,7 +1207,7 @@ It supports:
 
 Do not silently discard failed ingestion jobs.
 
-### 17.3 Ingestion observability
+## 17.3 Ingestion observability
 
 Track:
 
@@ -1227,11 +1227,11 @@ Use structured logs and trace identifiers to connect each document to its ingest
 
 ---
 
-## 18. Production Security
+# 18. Production Security
 
 Document ingestion is an important security boundary because uploaded documents and external sources are untrusted.
 
-### 18.1 File upload security
+## 18.1 File upload security
 
 - Allowlist supported formats.
 - Validate actual file signatures.
@@ -1244,7 +1244,7 @@ Document ingestion is an important security boundary because uploaded documents 
 - Protect against archive bombs.
 - Avoid executing uploaded content.
 
-### 18.2 Web ingestion security
+## 18.2 Web ingestion security
 
 A web crawler or URL ingestion API can introduce Server-Side Request Forgery (SSRF).
 
@@ -1259,7 +1259,7 @@ Defenses include:
 - Block unsupported protocols.
 - Avoid trusting user-provided URLs.
 
-### 18.3 Tenant isolation
+## 18.3 Tenant isolation
 
 Every document and chunk should carry tenant ownership information.
 
@@ -1274,7 +1274,7 @@ chunk_metadata = {
 
 The retrieval layer must enforce tenant and user permissions. Never rely solely on metadata supplied by the client.
 
-### 18.4 Sensitive information
+## 18.4 Sensitive information
 
 Consider:
 
@@ -1289,17 +1289,17 @@ Apply data minimization, access control, encryption, retention policies, and app
 
 ---
 
-## 19. Complete Ingestion Pipeline Example
+# 19. Complete Ingestion Pipeline Example
 
 The following is a small, extensible baseline for text-based ingestion.
 
-### 19.1 Installation
+## 19.1 Installation
 
 ```bash
 pip install pymupdf python-docx
 ```
 
-### 19.2 Implementation
+## 19.2 Implementation
 
 ```python
 from pathlib import Path
@@ -1451,7 +1451,7 @@ if __name__ == "__main__":
     ))
 ```
 
-### 19.3 Important implementation limitations
+## 19.3 Important implementation limitations
 
 This example is a learning baseline, not a complete production ingestion service.
 
@@ -1474,7 +1474,7 @@ The example uses a path-derived document identifier for simplicity. Production s
 
 ---
 
-## 20. Recommended Project Structure
+# 20. Recommended Project Structure
 
 ```text
 rag-system/
@@ -1531,7 +1531,7 @@ rag-system/
 
 ---
 
-## 21. Testing Document Ingestion
+# 21. Testing Document Ingestion
 
 Create a test corpus containing different document types.
 
@@ -1550,7 +1550,7 @@ Create a test corpus containing different document types.
 | Large file         | Resource limits enforced    |
 | Malicious URL      | Request blocked             |
 
-### 21.1 Unit testing example
+## 21.1 Unit testing example
 
 ```python
 from app.ingestion.processors.normalizer import (
@@ -1566,7 +1566,7 @@ def test_normalize_text():
     assert result == "Hello World\n\nRAG"
 ```
 
-### 21.2 Integration testing
+## 21.2 Integration testing
 
 Test the complete flow:
 
@@ -1598,9 +1598,9 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 
 ---
 
-## 22. Interview Questions
+# 22. Interview Questions
 
-### Fundamentals
+## Fundamentals
 
 1. What is document ingestion in RAG?
 2. Why is ingestion separate from retrieval?
@@ -1608,7 +1608,7 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 4. What is the difference between parsing and normalization?
 5. Why should metadata be preserved?
 
-### Parsing
+## Parsing
 
 6. How do you extract text from PDFs?
 7. What is OCR?
@@ -1618,7 +1618,7 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 11. How would you ingest HTML pages?
 12. How should structured CSV data be represented?
 
-### Data quality
+## Data quality
 
 13. What is document normalization?
 14. What is exact deduplication?
@@ -1627,7 +1627,7 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 17. How do you handle document versioning?
 18. How do you prevent stale content from being retrieved?
 
-### Production engineering
+## Production engineering
 
 19. Why use asynchronous ingestion?
 20. What is a dead-letter queue?
@@ -1637,7 +1637,7 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 24. How do you implement incremental ingestion?
 25. How do you monitor ingestion quality?
 
-### Security
+## Security
 
 26. How do you protect a document upload endpoint?
 27. What is SSRF in web ingestion?
@@ -1647,9 +1647,9 @@ Verify not only that ingestion succeeds, but also that the resulting content can
 
 ---
 
-## 23. Practical Assignments
+# 23. Practical Assignments
 
-### Assignment 1: Multi-format document loader
+## Assignment 1: Multi-format document loader
 
 Implement loaders for:
 
@@ -1662,7 +1662,7 @@ Implement loaders for:
 
 All loaders must return the same normalized document structure.
 
-### Assignment 2: PDF OCR fallback
+## Assignment 2: PDF OCR fallback
 
 - Detect pages with insufficient extracted text.
 - Render those pages as images.
@@ -1670,7 +1670,7 @@ All loaders must return the same normalized document structure.
 - Preserve page numbers.
 - Compare extracted text quality.
 
-### Assignment 3: Metadata pipeline
+## Assignment 3: Metadata pipeline
 
 Extract:
 
@@ -1683,7 +1683,7 @@ Extract:
 - Updated timestamp.
 - Document category.
 
-### Assignment 4: Deduplication and versioning
+## Assignment 4: Deduplication and versioning
 
 - Implement SHA-256 hashing.
 - Detect identical content.
@@ -1691,7 +1691,7 @@ Extract:
 - Maintain document versions.
 - Remove stale chunks safely.
 
-### Assignment 5: Asynchronous ingestion
+## Assignment 5: Asynchronous ingestion
 
 Build:
 
@@ -1703,7 +1703,7 @@ Build:
 - Dead-letter queue.
 - Job status endpoint.
 
-### Assignment 6: Production ingestion security
+## Assignment 6: Production ingestion security
 
 Test:
 
@@ -1716,7 +1716,7 @@ Test:
 
 ---
 
-## 24. Chapter Completion Checklist
+# 24. Chapter Completion Checklist
 
 - [ ] Understand document ingestion architecture.
 - [ ] Understand file-based and enterprise data sources.
@@ -1743,9 +1743,9 @@ Test:
 
 ---
 
-## 25. Official Documentation and References
+# 25. Official Documentation and References
 
-### Document parsing
+## Document parsing
 
 - PyMuPDF: https://pymupdf.readthedocs.io/
 - python-docx: https://python-docx.readthedocs.io/
@@ -1754,26 +1754,26 @@ Test:
 - Python CSV: https://docs.python.org/3/library/csv.html
 - Python XML: https://docs.python.org/3/library/xml.etree.elementtree.html
 
-### OCR and document processing
+## OCR and document processing
 
 - Tesseract OCR: https://github.com/tesseract-ocr/tesseract
 - PaddleOCR: https://github.com/PaddlePaddle/PaddleOCR
 - Docling: https://docling-project.github.io/docling/
 - Unstructured: https://docs.unstructured.io/
 
-### RAG frameworks
+## RAG frameworks
 
 - LangChain document loaders: https://docs.langchain.com/
 - LlamaIndex ingestion: https://docs.llamaindex.ai/
 
-### Security
+## Security
 
 - OWASP File Upload Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
 - OWASP SSRF Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
 
 ---
 
-## Final Takeaway
+# Final Takeaway
 
 Document ingestion determines what knowledge enters your RAG system and how accurately that knowledge is represented.
 
@@ -1782,11 +1782,11 @@ A reliable ingestion pipeline must do more than extract text. It must preserve d
 **Engineering principle:** Poor ingestion creates poor retrieval. Fix document quality and structure before attempting to optimize the embedding model or LLM
 
 
-#### 03. Document Ingestion and Processing
+### 03. Document Ingestion and Processing
 
 > **Goal:** Build a reliable document ingestion pipeline that extracts, cleans, structures, validates, versions, and prepares documents for downstream RAG indexing.
 
-#### 1. What Is Document Ingestion?
+### 1. What Is Document Ingestion?
 
 Document ingestion is the process of collecting information from different sources and transforming it into a standardized representation that can be processed by a RAG system.
 
@@ -1804,7 +1804,7 @@ A typical ingestion pipeline:
 10. Store processed documents.
 11. Send content to the embedding and indexing pipeline.
 
-#### 1.1 Document ingestion architecture
+### 1.1 Document ingestion architecture
 
 ```mermaid
 flowchart TD
@@ -1824,7 +1824,7 @@ flowchart TD
     N --> O[Vector Database]
 ```
 
-#### 1.2 Why ingestion quality matters
+### 1.2 Why ingestion quality matters
 
 Suppose an original document contains:
 
@@ -1851,7 +1851,7 @@ This can reduce retrieval quality and produce incorrect generated answers.
 
 ---
 
-#### 2. Supported Document Sources
+### 2. Supported Document Sources
 
 A production RAG system may ingest information from multiple sources.
 
@@ -1873,7 +1873,7 @@ A production RAG system may ingest information from multiple sources.
 | Databases   | SQL records                 | Database connectors         |
 | Source code | `.py`, `.js`, `.java` | Language-aware parsers      |
 
-#### 2.1 Source connector architecture
+### 2.1 Source connector architecture
 
 A source connector is responsible for retrieving documents from an external system.
 
@@ -1904,7 +1904,7 @@ Do not couple the document-processing pipeline to a single source provider.
 
 ---
 
-#### 3. Project Setup
+### 3. Project Setup
 
 Create a Python environment:
 
@@ -1943,7 +1943,7 @@ For asynchronous HTTP processing:
 pip install httpx aiofiles
 ```
 
-#### 3.1 Recommended project structure
+### 3.1 Recommended project structure
 
 ```text
 rag-ingestion/
@@ -2001,11 +2001,11 @@ rag-ingestion/
 
 ---
 
-#### 4. Document Discovery and Validation
+### 4. Document Discovery and Validation
 
 Before parsing, the system must identify which files should be processed.
 
-#### 4.1 File discovery
+### 4.1 File discovery
 
 ```python
 from pathlib import Path
@@ -2038,7 +2038,7 @@ for path in discover_documents("data/raw"):
     print(path)
 ```
 
-#### 4.2 File validation
+### 4.2 File validation
 
 Validate:
 
@@ -2053,7 +2053,7 @@ Validate:
 
 Never trust the file extension alone. A file named `document.pdf` is not necessarily a valid PDF.
 
-#### 4.3 Validation example
+### 4.3 Validation example
 
 ```python
 from pathlib import Path
@@ -2090,7 +2090,7 @@ def validate_file(file_path: str) -> None:
 
 This is an initial validation layer, not a complete security scanner.
 
-#### 4.4 Additional security controls
+### 4.4 Additional security controls
 
 - Validate MIME type and file signatures.
 - Scan uploaded files for malware.
@@ -2104,7 +2104,7 @@ This is an initial validation layer, not a complete security scanner.
 
 ---
 
-#### 5. PDF Document Extraction
+### 5. PDF Document Extraction
 
 PDFs are among the most common sources of enterprise knowledge.
 
@@ -2121,7 +2121,7 @@ However, PDFs are complicated because they can contain:
 - Embedded fonts
 - Complex reading order
 
-#### 5.1 PDF extraction using PyMuPDF
+### 5.1 PDF extraction using PyMuPDF
 
 ```python
 import pymupdf
@@ -2149,7 +2149,7 @@ for page in pages:
     print(page["text"])
 ```
 
-#### 5.2 Preserve page metadata
+### 5.2 Preserve page metadata
 
 Do not merge all extracted pages into one anonymous text string.
 
@@ -2166,7 +2166,7 @@ Preserve:
 
 This allows later retrieval results to include accurate page citations.
 
-#### 5.3 Detect scanned PDFs
+### 5.3 Detect scanned PDFs
 
 Scanned PDFs often contain page images instead of an embedded text layer.
 
@@ -2190,7 +2190,7 @@ def inspect_pdf_text(file_path: str):
 
 A low character count is only a heuristic. A page may legitimately contain very little text.
 
-#### 5.4 PDF OCR pipeline
+### 5.4 PDF OCR pipeline
 
 ```mermaid
 flowchart TD
@@ -2205,7 +2205,7 @@ flowchart TD
     H --> I
 ```
 
-#### 5.5 OCR with Tesseract
+### 5.5 OCR with Tesseract
 
 ```python
 import pymupdf
@@ -2249,7 +2249,7 @@ def extract_pdf_with_ocr(file_path: str):
 
 This example uses a basic fallback heuristic. A production implementation should separately record OCR confidence, language, extraction warnings, and page-level failures.
 
-#### 5.6 OCR preprocessing
+### 5.6 OCR preprocessing
 
 OCR quality can improve through:
 
@@ -2262,7 +2262,7 @@ OCR quality can improve through:
 - Image cropping
 - Language configuration
 
-#### 5.7 PDF tables
+### 5.7 PDF tables
 
 Tables should not be treated as ordinary paragraphs when their structure matters.
 
@@ -2302,11 +2302,11 @@ For complex tables, use layout-aware extraction and validate the resulting row-c
 
 ---
 
-#### 6. Word Document Extraction
+### 6. Word Document Extraction
 
 DOCX documents contain paragraphs, tables, headings, and other structured content.
 
-#### 6.1 Extract paragraphs
+### 6.1 Extract paragraphs
 
 ```python
 from docx import Document
@@ -2330,7 +2330,7 @@ def extract_docx(file_path: str):
     return content
 ```
 
-#### 6.2 Extract tables
+### 6.2 Extract tables
 
 ```python
 from docx import Document
@@ -2358,7 +2358,7 @@ def extract_docx_tables(file_path: str):
     return tables
 ```
 
-#### 6.3 Preserve heading hierarchy
+### 6.3 Preserve heading hierarchy
 
 A heading hierarchy can be represented as:
 
@@ -2376,7 +2376,7 @@ Use document styles to identify headings when available.
 
 ---
 
-#### 7. HTML and Website Extraction
+### 7. HTML and Website Extraction
 
 Web pages contain both useful information and irrelevant elements.
 
@@ -2392,7 +2392,7 @@ Typical page elements:
 - Code blocks
 - Related links
 
-#### 7.1 Extract HTML content
+### 7.1 Extract HTML content
 
 ```python
 from bs4 import BeautifulSoup
@@ -2432,7 +2432,7 @@ def extract_html(file_path: str):
 
 This is a basic parser. Production website extraction often requires site-specific rules and layout-aware tools.
 
-#### 7.2 Website crawling
+### 7.2 Website crawling
 
 A crawler retrieves pages and follows links.
 
@@ -2451,7 +2451,7 @@ A controlled crawler should implement:
 
 Avoid crawling arbitrary URLs without restrictions.
 
-#### 7.3 URL normalization
+### 7.3 URL normalization
 
 These URLs may refer to the same resource:
 
@@ -2465,7 +2465,7 @@ A canonicalization strategy can remove known tracking parameters and normalize t
 
 However, do not remove query parameters that change the actual resource or its content.
 
-#### 7.4 Website metadata
+### 7.4 Website metadata
 
 Store:
 
@@ -2481,11 +2481,11 @@ website_document = {
 
 ---
 
-#### 8. Excel, CSV, and Structured Data
+### 8. Excel, CSV, and Structured Data
 
 Structured data should preserve relationships between columns and records.
 
-#### 8.1 CSV extraction
+### 8.1 CSV extraction
 
 ```python
 import pandas as pd
@@ -2518,7 +2518,7 @@ department: Engineering
 salary: 80000
 ```
 
-#### 8.2 Excel extraction
+### 8.2 Excel extraction
 
 ```python
 import pandas as pd
@@ -2542,7 +2542,7 @@ def extract_excel(file_path: str):
     return result
 ```
 
-#### 8.3 Structured data design decisions
+### 8.3 Structured data design decisions
 
 For each table, decide whether to:
 
@@ -2554,7 +2554,7 @@ For each table, decide whether to:
 
 Do not embed entire spreadsheets blindly. Numerical and relational questions are often better answered by structured query execution.
 
-#### 8.4 Example: structured retrieval vs vector retrieval
+### 8.4 Example: structured retrieval vs vector retrieval
 
 Question:
 
@@ -2582,7 +2582,7 @@ A production system may route questions to different retrieval mechanisms.
 
 ---
 
-#### 9. PowerPoint Extraction
+### 9. PowerPoint Extraction
 
 Presentations contain slide text, shapes, tables, and images.
 
@@ -2628,7 +2628,7 @@ Images, diagrams, and embedded charts may require additional extraction or multi
 
 ---
 
-#### 10. Image and Multimodal Extraction
+### 10. Image and Multimodal Extraction
 
 Some documents contain information that cannot be represented by ordinary text extraction.
 
@@ -2642,7 +2642,7 @@ Examples:
 - Product diagrams
 - Graphs and charts
 
-#### 10.1 Image ingestion workflow
+### 10.1 Image ingestion workflow
 
 ```mermaid
 flowchart TD
@@ -2655,7 +2655,7 @@ flowchart TD
     G --> H[Multimodal Index]
 ```
 
-#### 10.2 OCR vs vision models
+### 10.2 OCR vs vision models
 
 | OCR                               | Vision model                                    |
 | --------------------------------- | ----------------------------------------------- |
@@ -2670,7 +2670,7 @@ Use a vision model when visual relationships, diagrams, or scene information mat
 
 For critical information, validate model-generated descriptions against the original image.
 
-#### 10.3 Preserve image references
+### 10.3 Preserve image references
 
 Example:
 
@@ -2688,11 +2688,11 @@ Do not discard the original image reference after extracting a textual descripti
 
 ---
 
-#### 11. Document Normalization
+### 11. Document Normalization
 
 Normalization transforms extracted content into a consistent representation.
 
-#### 11.1 Common normalization operations
+### 11.1 Common normalization operations
 
 - Unicode normalization
 - Line-ending normalization
@@ -2705,7 +2705,7 @@ Normalization transforms extracted content into a consistent representation.
 - Table normalization
 - Page boundary preservation
 
-#### 11.2 Unicode normalization
+### 11.2 Unicode normalization
 
 Unicode can represent visually similar characters in different ways.
 
@@ -2721,7 +2721,7 @@ NFC is a common normalization form for canonical composition.
 
 Do not blindly remove non-ASCII characters. They may contain meaningful multilingual content.
 
-#### 11.3 Whitespace normalization
+### 11.3 Whitespace normalization
 
 ```python
 import re
@@ -2737,7 +2737,7 @@ def normalize_whitespace(text: str) -> str:
     return text.strip()
 ```
 
-#### 11.4 Cleaning without destroying meaning
+### 11.4 Cleaning without destroying meaning
 
 Avoid operations such as:
 
@@ -2767,11 +2767,11 @@ The inequality operator is meaningful.
 
 ---
 
-#### 12. Metadata Extraction
+### 12. Metadata Extraction
 
 Metadata describes the document and the context in which its content should be interpreted.
 
-#### 12.1 Metadata categories
+### 12.1 Metadata categories
 
 | Category   | Examples                          |
 | ---------- | --------------------------------- |
@@ -2785,7 +2785,7 @@ Metadata describes the document and the context in which its content should be i
 | Indexing   | embedding_model, index_version    |
 | Quality    | OCR confidence, parsing warnings  |
 
-#### 12.2 Document metadata model
+### 12.2 Document metadata model
 
 ```python
 from pydantic import BaseModel
@@ -2811,7 +2811,7 @@ class DocumentMetadata(BaseModel):
     parser_version: str = "1.0"
 ```
 
-#### 12.3 Metadata inheritance
+### 12.3 Metadata inheritance
 
 Suppose a document has:
 
@@ -2843,7 +2843,7 @@ Metadata inheritance should be explicit. Avoid overwriting chunk-specific values
 
 ---
 
-#### 13. Deduplication
+### 13. Deduplication
 
 Deduplication identifies repeated documents or repeated content.
 
@@ -2855,7 +2855,7 @@ Duplicates increase:
 - Indexing time
 - Conflicting evidence
 
-#### 13.1 Exact duplicate detection
+### 13.1 Exact duplicate detection
 
 Use a cryptographic content hash.
 
@@ -2877,7 +2877,7 @@ print(calculate_hash(first) == calculate_hash(second))
 
 Identical normalized content produces the same hash.
 
-#### 13.2 File hash vs content hash
+### 13.2 File hash vs content hash
 
 | Hash                 | Purpose                          |
 | -------------------- | -------------------------------- |
@@ -2887,7 +2887,7 @@ Identical normalized content produces the same hash.
 | Chunk hash           | Detect unchanged chunks          |
 | Metadata fingerprint | Detect relevant metadata changes |
 
-#### 13.3 Near-duplicate detection
+### 13.3 Near-duplicate detection
 
 Two documents may contain almost identical content with small changes.
 
@@ -2905,7 +2905,7 @@ A safe approach is to flag suspected duplicates for policy-based resolution rath
 
 ---
 
-#### 14. Document Versioning and Change Detection
+### 14. Document Versioning and Change Detection
 
 Documents change over time.
 
@@ -2921,7 +2921,7 @@ Refresh tokens expire after 14 days.
 
 A RAG system must avoid retrieving obsolete information as if it were current.
 
-#### 14.1 Versioning metadata
+### 14.1 Versioning metadata
 
 ```python
 version_record = {
@@ -2934,7 +2934,7 @@ version_record = {
 }
 ```
 
-#### 14.2 Versioning strategies
+### 14.2 Versioning strategies
 
 | Strategy               | Description                      |
 | ---------------------- | -------------------------------- |
@@ -2946,7 +2946,7 @@ version_record = {
 
 For compliance-sensitive systems, retaining historical versions may be necessary.
 
-#### 14.3 Incremental ingestion
+### 14.3 Incremental ingestion
 
 Instead of processing the entire corpus repeatedly:
 
@@ -2974,7 +2974,7 @@ flowchart TD
     I --> J[Update Chunk Index]
 ```
 
-#### 14.4 Safe index updates
+### 14.4 Safe index updates
 
 Avoid deleting the currently active version before the replacement is ready.
 
@@ -2992,11 +2992,11 @@ This reduces the risk of temporarily losing searchable documents during updates.
 
 ---
 
-#### 15. Canonical Document Representation
+### 15. Canonical Document Representation
 
 Different file formats should eventually produce a consistent internal representation.
 
-#### 15.1 Why a canonical representation matters
+### 15.1 Why a canonical representation matters
 
 Without standardization:
 
@@ -3006,7 +3006,7 @@ Without standardization:
 - Retrieval becomes difficult to maintain.
 - Testing becomes more complicated.
 
-#### 15.2 Canonical document schema
+### 15.2 Canonical document schema
 
 ```python
 from pydantic import BaseModel
@@ -3054,11 +3054,11 @@ The schema is an application-level contract. Validate it consistently across all
 
 ---
 
-#### 16. Parser Abstraction and Design Patterns
+### 16. Parser Abstraction and Design Patterns
 
 Use a common interface so different parsers can be substituted without rewriting the ingestion pipeline.
 
-#### 16.1 Base parser
+### 16.1 Base parser
 
 ```python
 from abc import ABC, abstractmethod
@@ -3071,7 +3071,7 @@ class BaseParser(ABC):
         pass
 ```
 
-#### 16.2 PDF parser
+### 16.2 PDF parser
 
 ```python
 import pymupdf
@@ -3095,7 +3095,7 @@ class PDFParser(BaseParser):
         }
 ```
 
-#### 16.3 Text parser
+### 16.3 Text parser
 
 ```python
 class TextParser(BaseParser):
@@ -3115,7 +3115,7 @@ class TextParser(BaseParser):
         }
 ```
 
-#### 16.4 Parser registry
+### 16.4 Parser registry
 
 ```python
 from pathlib import Path
@@ -3158,7 +3158,7 @@ This is an example of the Strategy and Registry patterns.
 
 ---
 
-#### 17. Complete Ingestion Pipeline
+### 17. Complete Ingestion Pipeline
 
 The following example combines validation, parsing, normalization, and hashing.
 
@@ -3234,13 +3234,13 @@ This is a learning implementation. A production pipeline also needs durable IDs,
 
 ---
 
-#### 18. Asynchronous and Distributed Ingestion
+### 18. Asynchronous and Distributed Ingestion
 
 Large document collections should not necessarily be processed inside the user's HTTP request.
 
 A better architecture uses background jobs.
 
-#### 18.1 Why background processing?
+### 18.1 Why background processing?
 
 Document parsing and embedding can take substantial time.
 
@@ -3252,7 +3252,7 @@ If processing happens synchronously:
 - Retries become difficult.
 - Scaling is limited.
 
-#### 18.2 Queue-based architecture
+### 18.2 Queue-based architecture
 
 ```mermaid
 flowchart TD
@@ -3269,7 +3269,7 @@ flowchart TD
     J --> K[Client Status API]
 ```
 
-#### 18.3 Job states
+### 18.3 Job states
 
 A useful state machine:
 
@@ -3309,7 +3309,7 @@ REJECTED
 
 Record the current stage and error details for each job.
 
-#### 18.4 Job record
+### 18.4 Job record
 
 ```json
 {
@@ -3324,7 +3324,7 @@ Record the current stage and error details for each job.
 }
 ```
 
-#### 18.5 Retry strategy
+### 18.5 Retry strategy
 
 Use exponential backoff:
 
@@ -3336,7 +3336,7 @@ Add jitter to reduce synchronized retries.
 
 Retry transient failures such as temporary network problems. Do not repeatedly retry permanent failures such as unsupported file formats.
 
-#### 18.6 Idempotency
+### 18.6 Idempotency
 
 A job is idempotent when executing it repeatedly produces the same intended final state.
 
@@ -3352,11 +3352,11 @@ Use idempotent upserts and transactional or staged index updates to avoid duplic
 
 ---
 
-#### 19. Data Quality and Ingestion Observability
+### 19. Data Quality and Ingestion Observability
 
 A production ingestion pipeline needs measurable quality controls.
 
-#### 19.1 Quality checks
+### 19.1 Quality checks
 
 | Check                 | What it detects                    |
 | --------------------- | ---------------------------------- |
@@ -3371,7 +3371,7 @@ A production ingestion pipeline needs measurable quality controls.
 | Processing duration   | Slow documents                     |
 | Indexing success rate | Failed vector writes               |
 
-#### 19.2 Ingestion metrics
+### 19.2 Ingestion metrics
 
 Track:
 
@@ -3395,7 +3395,7 @@ document_processing_duration_seconds
 indexing_duration_seconds
 ```
 
-#### 19.3 Structured logging
+### 19.3 Structured logging
 
 Example:
 
@@ -3423,11 +3423,11 @@ Avoid logging sensitive document contents, credentials, or personally identifiab
 
 ---
 
-#### 20. Testing Document Ingestion
+### 20. Testing Document Ingestion
 
 A parser that works on one PDF is not necessarily reliable.
 
-#### 20.1 Test categories
+### 20.1 Test categories
 
 | Test type        | Example                                 |
 | ---------------- | --------------------------------------- |
@@ -3440,7 +3440,7 @@ A parser that works on one PDF is not necessarily reliable.
 | Quality test     | Validate tables and page boundaries     |
 | Idempotency test | Ingest the same document twice          |
 
-#### 20.2 Pytest example
+### 20.2 Pytest example
 
 ```python
 from app.processing.normalizer import normalize_text
@@ -3454,7 +3454,7 @@ def test_normalize_text():
     assert result == "Hello\n\nWorld"
 ```
 
-#### 20.3 Parser regression tests
+### 20.3 Parser regression tests
 
 Maintain representative documents:
 
@@ -3483,7 +3483,7 @@ Compare important extracted content rather than relying only on exact full-text 
 
 ---
 
-#### 21. Common Ingestion Failures and Solutions
+### 21. Common Ingestion Failures and Solutions
 
 | Problem                     | Root cause                 | Solution                                     |
 | --------------------------- | -------------------------- | -------------------------------------------- |
@@ -3502,9 +3502,9 @@ Compare important extracted content rather than relying only on exact full-text 
 
 ---
 
-#### 22. Advanced Topics
+### 22. Advanced Topics
 
-#### 22.1 Layout-aware document parsing
+### 22.1 Layout-aware document parsing
 
 Traditional text extraction often ignores document layout.
 
@@ -3521,7 +3521,7 @@ Layout-aware parsing attempts to identify:
 
 It is particularly useful for research papers, reports, financial documents, and complex PDFs.
 
-#### 22.2 Semantic document structure
+### 22.2 Semantic document structure
 
 Instead of representing a document as one string, preserve its logical structure:
 
@@ -3540,7 +3540,7 @@ Document
 
 This structure can later improve section-aware chunking and citations.
 
-#### 22.3 Knowledge extraction
+### 22.3 Knowledge extraction
 
 Some ingestion systems extract entities and relationships:
 
@@ -3554,7 +3554,7 @@ API Gateway -> routes requests to -> Authentication Service
 
 This structured information can support knowledge graphs and Graph RAG.
 
-#### 22.4 Data lineage
+### 22.4 Data lineage
 
 Data lineage records where each extracted piece of information originated.
 
@@ -3571,7 +3571,7 @@ Source
 
 This is essential for debugging, compliance, and citation verification.
 
-#### 22.5 Retention and deletion
+### 22.5 Retention and deletion
 
 A production system should define how source documents, extracted text, embeddings, and cached content are deleted.
 
@@ -3588,7 +3588,7 @@ Do not rely on eventual vector deletion alone to enforce immediate access revoca
 
 ---
 
-#### 23. Recommended Engineering Decisions
+### 23. Recommended Engineering Decisions
 
 For a first production-oriented implementation, use these defaults as starting points:
 
@@ -3615,9 +3615,9 @@ These are starting decisions, not universal requirements. Choose tools based on 
 
 ---
 
-#### 24. Interview Questions
+### 24. Interview Questions
 
-#### Fundamentals
+### Fundamentals
 
 1. What is document ingestion in RAG?
 2. Why is ingestion separate from retrieval?
@@ -3626,7 +3626,7 @@ These are starting decisions, not universal requirements. Choose tools based on 
 5. What is document normalization?
 6. Why is metadata important?
 
-#### Document processing
+### Document processing
 
 7. How do you extract text from PDFs?
 8. What is the difference between text-based and scanned PDFs?
@@ -3637,7 +3637,7 @@ These are starting decisions, not universal requirements. Choose tools based on 
 13. How do you process Excel data for RAG?
 14. When should structured data be queried instead of embedded?
 
-#### Data quality
+### Data quality
 
 15. What is document deduplication?
 16. What is the difference between file hashing and content hashing?
@@ -3646,7 +3646,7 @@ These are starting decisions, not universal requirements. Choose tools based on 
 19. How do you measure extraction quality?
 20. How do you preserve citations during ingestion?
 
-#### Production engineering
+### Production engineering
 
 21. How do you design incremental ingestion?
 22. How do you handle document versioning?
@@ -3657,7 +3657,7 @@ These are starting decisions, not universal requirements. Choose tools based on 
 27. How do you implement safe index replacement?
 28. How do you support document deletion and access revocation?
 
-#### System design
+### System design
 
 29. Design a multi-source document ingestion platform.
 30. Design a PDF ingestion system supporting OCR.
@@ -3668,9 +3668,9 @@ These are starting decisions, not universal requirements. Choose tools based on 
 
 ---
 
-#### 25. Practical Projects
+### 25. Practical Projects
 
-#### Project 1: Multi-format document loader
+### Project 1: Multi-format document loader
 
 Build a parser supporting:
 
@@ -3688,7 +3688,7 @@ Requirements:
 - Metadata preservation
 - Error handling
 
-#### Project 2: OCR-enabled PDF ingestion
+### Project 2: OCR-enabled PDF ingestion
 
 Build:
 
@@ -3700,7 +3700,7 @@ Build:
 
 Test with both digitally generated and scanned PDFs.
 
-#### Project 3: Incremental ingestion engine
+### Project 3: Incremental ingestion engine
 
 Implement:
 
@@ -3711,7 +3711,7 @@ Implement:
 - Idempotent updates
 - Document deletion
 
-#### Project 4: Distributed ingestion service
+### Project 4: Distributed ingestion service
 
 Build:
 
@@ -3723,7 +3723,7 @@ Build:
 - Retry and dead-letter handling
 - Structured logging
 
-#### Project 5: Enterprise document ingestion platform
+### Project 5: Enterprise document ingestion platform
 
 Add:
 
@@ -3739,7 +3739,7 @@ Add:
 
 ---
 
-#### 26. Chapter Completion Checklist
+### 26. Chapter Completion Checklist
 
 - [ ] Understand the document ingestion lifecycle.
 - [ ] Understand source connectors.
@@ -3770,9 +3770,9 @@ Add:
 
 ---
 
-#### 27. Official Documentation and References
+### 27. Official Documentation and References
 
-#### PDF and document parsing
+### PDF and document parsing
 
 - PyMuPDF: https://pymupdf.readthedocs.io/
 - pypdf: https://pypdf.readthedocs.io/
@@ -3781,26 +3781,26 @@ Add:
 - pandas: https://pandas.pydata.org/docs/
 - openpyxl: https://openpyxl.readthedocs.io/
 
-#### HTML and web processing
+### HTML and web processing
 
 - Beautiful Soup: https://www.crummy.com/software/BeautifulSoup/bs4/doc/
 - Requests: https://requests.readthedocs.io/
 - HTTPX: https://www.python-httpx.org/
 - Robots Exclusion Protocol: https://www.rfc-editor.org/rfc/rfc9309
 
-#### OCR and image processing
+### OCR and image processing
 
 - Tesseract OCR: https://github.com/tesseract-ocr/tesseract
 - pytesseract: https://github.com/madmaze/pytesseract
 - Pillow: https://pillow.readthedocs.io/
 
-#### RAG frameworks and document processing
+### RAG frameworks and document processing
 
 - LangChain document loaders: https://docs.langchain.com/
 - LlamaIndex: https://docs.llamaindex.ai/
 - Unstructured: https://docs.unstructured.io/
 
-#### Data validation and security
+### Data validation and security
 
 - Pydantic: https://docs.pydantic.dev/
 - OWASP File Upload Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
@@ -3808,7 +3808,7 @@ Add:
 
 ---
 
-#### Final Takeaway
+### Final Takeaway
 
 Document ingestion is the foundation of a reliable RAG system.
 
