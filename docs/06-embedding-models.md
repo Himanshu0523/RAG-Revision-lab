@@ -24,15 +24,15 @@ Vector Representation
 
 A vector is an ordered collection of numerical values.
 
-\[
+```math
 v = [v_1,v_2,v_3,\ldots,v_d]
-\]
+```
 
 Where:
 
-- \(v\) = embedding vector.
-- \(d\) = embedding dimension.
-- \(v_i\) = numerical value at position \(i\).
+- $`v`$ = embedding vector.
+- $`d`$ = embedding dimension.
+- $`v_i`$ = numerical value at position $`i`$.
 
 For example, an embedding model might produce a vector with 384, 768, 1,024, or 3,072 dimensions. The exact dimension depends on the model and configuration.
 
@@ -117,11 +117,11 @@ These numbers are illustrative, not the actual tokenization of a particular mode
 
 Each token ID is mapped to a numerical representation.
 
-\[
+```math
 E = [e_1,e_2,\ldots,e_n]
-\]
+```
 
-Where \(e_i\) is the embedding associated with token \(i\).
+Where $`e_i`$ is the embedding associated with token $`i`$.
 
 ### Step 3: Transformer processing
 
@@ -129,17 +129,17 @@ The transformer uses attention mechanisms to capture relationships between token
 
 Self-attention:
 
-\[
+```math
 Attention(Q,K,V)=
 softmax\left(\frac{QK^T}{\sqrt{d_k}}\right)V
-\]
+```
 
 Where:
 
-- \(Q\) = Query matrix.
-- \(K\) = Key matrix.
-- \(V\) = Value matrix.
-- \(d_k\) = Key dimension.
+- $`Q`$ = Query matrix.
+- $`K`$ = Key matrix.
+- $`V`$ = Value matrix.
+- $`d_k`$ = Key dimension.
 
 This allows token representations to incorporate information from surrounding context.
 
@@ -156,10 +156,10 @@ Common methods:
 
 Mean pooling:
 
-\[
+```math
 e_{sentence} =
 \frac{1}{n}\sum_{i=1}^{n}e_i
-\]
+```
 
 In practice, attention masks must be applied so that padding tokens do not affect the result.
 
@@ -169,10 +169,10 @@ Some models return normalized embeddings; others do not.
 
 L2 normalization:
 
-\[
+```math
 \hat{e} =
 \frac{e}{\|e\|_2}
-\]
+```
 
 Normalization is particularly useful when the retrieval system uses dot product as a cosine-similarity equivalent.
 
@@ -195,9 +195,9 @@ embedding = [
 
 Dimension:
 
-\[
+```math
 d=4
-\]
+```
 
 Production models commonly have much larger dimensions.
 
@@ -213,21 +213,21 @@ Production models commonly have much larger dimensions.
 
 ### Storage calculation
 
-For \(N\) vectors, dimension \(d\), and \(b\) bytes per component:
+For $`N`$ vectors, dimension $`d`$, and $`b`$ bytes per component:
 
-\[
+```math
 Storage = N \times d \times b
-\]
+```
 
 For 1 million vectors, each with 768 dimensions and 4-byte float32 components:
 
-\[
+```math
 1,000,000 \times 768 \times 4
-\]
+```
 
-\[
+```math
 =3,072,000,000\ bytes
-\]
+```
 
 Approximately 3.07 GB in decimal units, before index and metadata overhead.
 
@@ -390,11 +390,11 @@ The encoder weights are shared.
 
 ### Cosine similarity
 
-\[
+```math
 sim(A,B)=
 \frac{A\cdot B}
 {\|A\|\|B\|}
-\]
+```
 
 ### Example
 
@@ -455,9 +455,9 @@ The objective is to bring related representations closer and push unrelated repr
 
 A common contrastive objective is InfoNCE.
 
-For query \(q\), positive document \(d^+\), and candidate documents \(d_j\):
+For query $`q`$, positive document $`d^+`$, and candidate documents $`d_j`$:
 
-\[
+```math
 L =
 -\log
 \frac{
@@ -465,13 +465,13 @@ L =
 }{
 \sum_j \exp(sim(q,d_j)/\tau)
 }
-\]
+```
 
 Where:
 
-- \(sim\) = similarity function.
-- \(\tau\) = temperature parameter.
-- \(d^+\) = positive document.
+- $`sim`$ = similarity function.
+- $`\tau`$ = temperature parameter.
+- $`d^+`$ = positive document.
 - Other documents may act as negatives.
 
 ### Intuition
@@ -531,11 +531,11 @@ Embeddings require a comparison function to determine how close two vectors are.
 
 Measures the cosine of the angle between two vectors.
 
-\[
+```math
 Cosine(A,B)=
 \frac{A\cdot B}
 {\|A\|\|B\|}
-\]
+```
 
 Typical interpretation:
 
@@ -547,16 +547,16 @@ These interpretations depend on the embedding model and data distribution. A sco
 
 ### 8.2 Dot Product
 
-\[
+```math
 A\cdot B =
 \sum_{i=1}^{d}A_iB_i
-\]
+```
 
 For L2-normalized vectors:
 
-\[
+```math
 A\cdot B = Cosine(A,B)
-\]
+```
 
 Dot product is efficient and is commonly used by vector databases.
 
@@ -564,12 +564,12 @@ For unnormalized vectors, vector magnitude affects the score.
 
 ### 8.3 Euclidean Distance
 
-\[
+```math
 D(A,B)=
 \sqrt{
 \sum_{i=1}^{d}(A_i-B_i)^2
 }
-\]
+```
 
 Lower distance means closer vectors.
 
@@ -675,35 +675,35 @@ Vector Search
 
 Document chunks:
 
-\[
+```math
 D=\{d_1,d_2,\ldots,d_n\}
-\]
+```
 
 Their embeddings:
 
-\[
+```math
 E_D=\{e_1,e_2,\ldots,e_n\}
-\]
+```
 
 Query:
 
-\[
+```math
 q
-\]
+```
 
 Query embedding:
 
-\[
+```math
 e_q=Embedding(q)
-\]
+```
 
 Retrieval:
 
-\[
+```math
 TopK =
 argTopK_{d_i}
 sim(e_q,e_i)
-\]
+```
 
 ### Critical requirement
 
@@ -1151,43 +1151,43 @@ Evaluate it on representative queries and labeled relevant documents.
 
 ### 15.1 Recall@K
 
-\[
+```math
 Recall@K =
 \frac{\text{Relevant documents retrieved in top K}}
 {\text{All relevant documents}}
-\]
+```
 
 ### 15.2 Precision@K
 
-\[
+```math
 Precision@K =
 \frac{\text{Relevant documents retrieved in top K}}
 {K}
-\]
+```
 
 ### 15.3 Mean Reciprocal Rank
 
-\[
+```math
 MRR =
 \frac{1}{|Q|}
 \sum_{q \in Q}
 \frac{1}{rank_q}
-\]
+```
 
 ### 15.4 nDCG@K
 
 Normalized Discounted Cumulative Gain evaluates the ranking of results when relevance has multiple grades.
 
-\[
+```math
 DCG@K =
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}{\log_2(i+1)}
-\]
+```
 
-\[
+```math
 nDCG@K =
 \frac{DCG@K}{IDCG@K}
-\]
+```
 
 ### Benchmark dataset
 
