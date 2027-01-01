@@ -184,31 +184,31 @@ Dense retrieval can identify this relationship through embedding similarity.
 
 Let:
 
-- \(q\) = query embedding.
-- \(d_i\) = embedding of document \(i\).
-- \(s(q,d_i)\) = similarity score.
+- $`q`$ = query embedding.
+- $`d_i`$ = embedding of document $`i`$.
+- $`s(q,d_i)`$ = similarity score.
 
 For cosine similarity:
 
-\[
+```math
 s(q,d_i)=
 \frac{q \cdot d_i}
 {\|q\|\|d_i\|}
-\]
+```
 
 The system ranks documents according to their similarity scores.
 
 For normalized vectors:
 
-\[
+```math
 \|q\|=\|d_i\|=1
-\]
+```
 
 Therefore:
 
-\[
+```math
 s(q,d_i)=q\cdot d_i
-\]
+```
 
 ### 5.4 Advantages
 
@@ -317,32 +317,32 @@ It assigns importance to terms based on:
 
 #### Term Frequency
 
-\[
+```math
 TF(t,d)=\frac{f_{t,d}}{\sum_{t'}f_{t',d}}
-\]
+```
 
 Where:
 
-- \(f_{t,d}\) = frequency of term \(t\) in document \(d\).
+- $`f_{t,d}`$ = frequency of term $`t`$ in document $`d`$.
 
 #### Inverse Document Frequency
 
 A common smoothed IDF definition is:
 
-\[
+```math
 IDF(t)=\log\left(\frac{N+1}{DF(t)+1}\right)+1
-\]
+```
 
 Where:
 
-- \(N\) = total number of documents.
-- \(DF(t)\) = number of documents containing term \(t\).
+- $`N`$ = total number of documents.
+- $`DF(t)`$ = number of documents containing term $`t`$.
 
 #### TF-IDF
 
-\[
+```math
 TFIDF(t,d)=TF(t,d)\times IDF(t)
-\]
+```
 
 Rare and informative terms receive greater weight than common terms.
 
@@ -440,7 +440,7 @@ BM25 improves on simple term-frequency approaches by accounting for:
 
 ### 7.2 Formula
 
-\[
+```math
 BM25(D,Q)=
 \sum_{t\in Q}
 IDF(t)
@@ -453,20 +453,20 @@ f(t,D)+k_1
 1-b+b\frac{|D|}{avgdl}
 \right)
 }
-\]
+```
 
 Where:
 
 | Variable   | Meaning                                 |
 | ---------- | --------------------------------------- |
-| \(D\)      | Document                                |
-| \(Q\)      | Query                                   |
-| \(t\)      | Query term                              |
-| \(f(t,D)\) | Frequency of term in document           |
+| $`D`$      | Document                                |
+| $`Q`$      | Query                                   |
+| $`t`$      | Query term                              |
+| $`f(t,D)`$ | Frequency of term in document           |
 | \(         | D                                       |
-| \(avgdl\)  | Average document length                 |
-| \(k_1\)    | Term-frequency saturation parameter     |
-| \(b\)      | Document-length normalization parameter |
+| $`avgdl`$  | Average document length                 |
+| $`k_1`$    | Term-frequency saturation parameter     |
+| $`b`$      | Document-length normalization parameter |
 
 Typical starting values:
 
@@ -731,19 +731,19 @@ Rank 5: OAuth token management
 
 Let the candidate collection be:
 
-\[
+```math
 D=\{d_1,d_2,\ldots,d_n\}
-\]
+```
 
-Let \(s(q,d_i)\) be the relevance score.
+Let $`s(q,d_i)`$ be the relevance score.
 
 Top-K retrieval selects:
 
-\[
+```math
 TopK(q)=
-\underset{d_i\in D}{\operatorname{arg\,topK}}
+\underset{d_i\in D}{\mathrm{arg\,topK}}
 \ s(q,d_i)
-\]
+```
 
 ### 9.3 Choosing K
 
@@ -815,15 +815,15 @@ Document D = 0.41  -> Reject
 
 ### 10.2 Mathematical definition
 
-For similarity score \(s(q,d)\):
+For similarity score $`s(q,d)`$:
 
-\[
+```math
 R(q)=\{d\in D \mid s(q,d)\geq \tau\}
-\]
+```
 
 Where:
 
-- \(\tau\) = configured threshold.
+- $`\tau`$ = configured threshold.
 
 ### 10.3 Why thresholds are useful
 
@@ -912,7 +912,7 @@ MMR is a selection method, not simply another similarity metric.
 
 ### 11.3 Formula
 
-\[
+```math
 MMR(d)=
 \lambda \cdot Sim(q,d)
 ----------------------
@@ -920,18 +920,18 @@ MMR(d)=
 (1-\lambda)
 \cdot
 \max_{d'\in S}Sim(d,d')
-\]
+```
 
 Where:
 
 | Symbol        | Meaning                      |
 | ------------- | ---------------------------- |
-| \(q\)         | Query                        |
-| \(d\)         | Candidate document           |
-| \(S\)         | Already selected documents   |
-| \(Sim(q,d)\)  | Query-document relevance     |
-| \(Sim(d,d')\) | Document-document similarity |
-| \(\lambda\)   | Relevance-diversity balance  |
+| $`q`$         | Query                        |
+| $`d`$         | Candidate document           |
+| $`S`$         | Already selected documents   |
+| $`Sim(q,d)`$  | Query-document relevance     |
+| $`Sim(d,d')`$ | Document-document similarity |
+| $`\lambda`$   | Relevance-diversity balance  |
 
 Typical interpretation:
 
@@ -1590,17 +1590,17 @@ One common method is Reciprocal Rank Fusion (RRF).
 
 ### 19.1 RRF formula
 
-\[
+```math
 RRF(d)=
 \sum_{r\in R}
 \frac{1}{k+rank_r(d)}
-\]
+```
 
 Where:
 
-- \(R\) = set of ranking lists.
-- \(rank_r(d)\) = rank of document \(d\) in list \(r\).
-- \(k\) = rank constant.
+- $`R`$ = set of ranking lists.
+- $`rank_r(d)`$ = rank of document $`d`$ in list $`r`$.
+- $`k`$ = rank constant.
 
 RRF uses ranks instead of requiring raw scores from different systems to share the same scale.
 
@@ -1865,14 +1865,14 @@ A good LLM cannot reliably answer from evidence that the retrieval system failed
 
 Measures the proportion of relevant documents found within the first K results.
 
-\[
+```math
 Recall@K=
 \frac{
 \text{Relevant documents retrieved in top K}
 }{
 \text{Total relevant documents}
 }
-\]
+```
 
 Example:
 
@@ -1887,14 +1887,14 @@ Recall@5 = 4 / 10 = 0.40
 
 Measures the proportion of the first K retrieved documents that are relevant.
 
-\[
+```math
 Precision@K=
 \frac{
 \text{Relevant documents in top K}
 }{
 K
 }
-\]
+```
 
 Example:
 
@@ -1909,34 +1909,34 @@ Precision@5 = 3 / 5 = 0.60
 
 MRR evaluates how early the first relevant result appears.
 
-\[
+```math
 MRR=
 \frac{1}{N}
 \sum_{i=1}^{N}
 \frac{1}{rank_i}
-\]
+```
 
-Here, \(rank_i\) is the position of the first relevant result for query \(i\).
+Here, $`rank_i`$ is the position of the first relevant result for query $`i`$.
 
 ### 22.4 nDCG
 
 Normalized Discounted Cumulative Gain evaluates ranking quality using graded relevance.
 
-\[
+```math
 DCG@K=
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}{\log_2(i+1)}
-\]
+```
 
-\[
+```math
 nDCG@K=
 \frac{DCG@K}{IDCG@K}
-\]
+```
 
 Where:
 
-- \(rel_i\) = relevance grade at position \(i\).
-- \(IDCG\) = ideal DCG.
+- $`rel_i`$ = relevance grade at position $`i`$.
+- $`IDCG`$ = ideal DCG.
 
 ### 22.5 Context coverage
 
