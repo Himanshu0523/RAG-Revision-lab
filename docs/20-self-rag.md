@@ -376,19 +376,19 @@ At inference time, Self-RAG can generate multiple candidate continuations and sc
 
 A simplified conceptual objective:
 
-\[
+```math
 S(y)=
 \alpha R(y)+
 \beta G(y)+
 \gamma U(y)
-\]
+```
 
 Where:
 
-- \(R(y)\) = retrieval relevance score.
-- \(G(y)\) = grounding or support score.
-- \(U(y)\) = usefulness score.
-- \(\alpha,\beta,\gamma\) = weights.
+- $`R(y)`$ = retrieval relevance score.
+- $`G(y)`$ = grounding or support score.
+- $`U(y)`$ = usefulness score.
+- $`\alpha,\beta,\gamma`$ = weights.
 
 This equation is an illustrative scoring abstraction, not the exact objective or decoding formula from the paper.
 
