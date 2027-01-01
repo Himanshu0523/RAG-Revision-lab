@@ -657,6 +657,8 @@ class SearchResult(BaseModel):
 ### 5.2 Tool Implementation
 
 ```python
+from typing import Any
+
 async def vector_search_tool(
     query: str,
     top_k: int = 5
@@ -1569,11 +1571,13 @@ Set a strict maximum number of agent iterations.
 ```python
 MAX_ITERATIONS = 5
 
-if state["iteration"] >= MAX_ITERATIONS:
-    return {
-        "status": "completed",
-        "reason": "iteration_limit_reached"
-    }
+def check_iteration_limit(state):
+    if state["iteration"] >= MAX_ITERATIONS:
+        return {
+            "status": "completed",
+            "reason": "iteration_limit_reached"
+        }
+    return None
 ```
 
 ### 13.2 Tool Call Limits

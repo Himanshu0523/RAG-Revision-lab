@@ -1,7 +1,7 @@
 
-# 30. Distributed Systems Patterns for RAG
+### 30. Distributed Systems Patterns for RAG
 
-## 1. Why Distributed Systems Matter in RAG
+### 1. Why Distributed Systems Matter in RAG
 
 A production RAG platform is rarely a single application. It typically consists of multiple independently deployed services:
 
@@ -86,9 +86,9 @@ Distributed systems patterns provide mechanisms to handle these problems.
 
 ---
 
-# 2. CQRS — Command Query Responsibility Segregation
+### 2. CQRS — Command Query Responsibility Segregation
 
-## 2.1 Definition
+### 2.1 Definition
 
 CQRS separates operations that modify application state from operations that read application state.
 
@@ -101,7 +101,7 @@ Traditional CRUD combines both operations around the same data model.
 
 CQRS separates them so each model can be optimized independently.
 
-### Traditional CRUD architecture
+#### Traditional CRUD architecture
 
 ```text
              CLIENT
@@ -115,7 +115,7 @@ CQRS separates them so each model can be optimized independently.
         WRITE        READ
 ```
 
-### CQRS architecture
+#### CQRS architecture
 
 ```text
                  CLIENT
@@ -139,7 +139,7 @@ The write model is optimized for business rules and consistency.
 
 The read model is optimized for queries, filtering, aggregation, and presentation.
 
-## 2.2 Commands vs Queries
+### 2.2 Commands vs Queries
 
 | Property       | Command                   | Query                  |
 | -------------- | ------------------------- | ---------------------- |
@@ -174,7 +174,7 @@ GetDocumentChunks
 GetKnowledgeBaseStatistics
 ```
 
-## 2.3 CQRS in document ingestion
+### 2.3 CQRS in document ingestion
 
 Suppose a user uploads a PDF.
 
@@ -208,7 +208,7 @@ Example response:
 
 The frontend can query ingestion status separately.
 
-## 2.4 Python implementation
+### 2.4 Python implementation
 
 ```python
 from dataclasses import dataclass
@@ -280,7 +280,7 @@ class DocumentQueryHandler:
 
 Notice that the query explicitly scopes the read to the tenant.
 
-## 2.5 CQRS read-model synchronization
+### 2.5 CQRS read-model synchronization
 
 A read model may be updated asynchronously from events.
 
@@ -323,7 +323,7 @@ The application must distinguish:
 - Projection updated.
 - Processing completed.
 
-## 2.6 When to use CQRS
+### 2.6 When to use CQRS
 
 Use CQRS when:
 
@@ -338,9 +338,9 @@ Avoid unnecessary CQRS when a simple CRUD service is sufficient. Separate models
 
 ---
 
-# 3. Saga Pattern
+### 3. Saga Pattern
 
-## 3.1 The distributed transaction problem
+### 3.1 The distributed transaction problem
 
 Consider a document ingestion workflow:
 
@@ -371,7 +371,7 @@ The Saga pattern coordinates a long-running business transaction using multiple 
 
 Each step commits independently. If a later step fails, the system can execute compensating actions.
 
-## 3.2 Saga definition
+### 3.2 Saga definition
 
 A Saga is a sequence of local transactions:
 
@@ -391,7 +391,7 @@ Compensation is a business operation, not necessarily a database rollback.
 
 For example, deleting already-created vectors is a compensating action for failed indexing.
 
-## 3.3 Saga architecture
+### 3.3 Saga architecture
 
 ```text
              SAGA ORCHESTRATOR
@@ -452,7 +452,7 @@ Failure path:
 
 The actual compensation sequence depends on business requirements. For example, retaining extracted text for diagnostics may be preferable to deleting it.
 
-## 3.4 Choreography vs Orchestration
+### 3.4 Choreography vs Orchestration
 
 There are two common Saga coordination approaches.
 
@@ -541,7 +541,7 @@ Disadvantages:
 
 For a multi-stage RAG ingestion pipeline, orchestration is often easier to operate because the workflow has explicit dependencies, retries, timeouts, and compensation policies.
 
-## 3.5 Python Saga implementation
+### 3.5 Python Saga implementation
 
 A simplified orchestrator:
 
@@ -628,7 +628,7 @@ class IngestionSaga:
 
 This is an educational skeleton. A production Saga must persist its execution state and compensation progress, make compensation idempotent, handle compensation failures, and support process restarts.
 
-## 3.6 Saga state machine
+### 3.6 Saga state machine
 
 A durable workflow can use states such as:
 
@@ -669,9 +669,9 @@ A compensation failure must be observable and recoverable.
 
 ---
 
-# 4. Event-Driven Architecture (EDA)
+### 4. Event-Driven Architecture (EDA)
 
-## 4.1 Definition
+### 4.1 Definition
 
 Event-driven architecture organizes services around the production and consumption of events.
 
@@ -704,7 +704,7 @@ A command asks a component to perform an action.
 
 An event records that an action or state transition occurred.
 
-## 4.2 Basic architecture
+### 4.2 Basic architecture
 
 ```text
                 PRODUCER
@@ -734,7 +734,7 @@ Message Broker
 
 The document API does not need direct knowledge of every downstream service.
 
-## 4.3 Event structure
+### 4.3 Event structure
 
 A production event should carry metadata and a stable identity.
 
@@ -771,7 +771,7 @@ Important fields:
 
 Do not place raw confidential document content into a broker event unless there is a clear security and data-retention justification. Prefer references to protected object storage.
 
-## 4.4 Event ordering
+### 4.4 Event ordering
 
 Distributed systems do not guarantee global event ordering.
 
@@ -817,7 +817,7 @@ async def handle_indexing_event(event, repository):
 
 A real implementation must make the state check and indexing operation safe against concurrent changes, for example by using conditional updates or version-aware writes.
 
-## 4.5 Event broker choices
+### 4.5 Event broker choices
 
 | Technology     | Main strengths                                   | Common use                                |
 | -------------- | ------------------------------------------------ | ----------------------------------------- |
@@ -832,9 +832,9 @@ The correct broker depends on delivery requirements, throughput, retention, oper
 
 ---
 
-# 5. Event Sourcing
+### 5. Event Sourcing
 
-## 5.1 Definition
+### 5.1 Definition
 
 Event sourcing stores state changes as an append-only sequence of events instead of storing only the latest state.
 
@@ -864,7 +864,7 @@ event_id | document_id | event_type
 
 Current state is reconstructed by replaying events or loading a snapshot and applying subsequent events.
 
-## 5.2 Event replay
+### 5.2 Event replay
 
 Let the initial state be \(S_0\), and let events be \(E_1, E_2, \ldots, E_n\).
 
@@ -912,7 +912,7 @@ def rebuild_document_state(events):
     return state
 ```
 
-## 5.3 Event sourcing architecture
+### 5.3 Event sourcing architecture
 
 ```text
           COMMAND
@@ -936,7 +936,7 @@ def rebuild_document_state(events):
      Read DB    Analytics DB
 ```
 
-## 5.4 Benefits
+### 5.4 Benefits
 
 - Complete historical state transitions.
 - Auditable workflow history.
@@ -945,7 +945,7 @@ def rebuild_document_state(events):
 - Replay for new consumers.
 - Clear record of business events.
 
-## 5.5 Challenges
+### 5.5 Challenges
 
 - Event schema evolution.
 - Large event histories.
@@ -957,7 +957,7 @@ def rebuild_document_state(events):
 
 Event sourcing does not automatically solve distributed consistency. It also does not mean every technical log should become a permanent business event.
 
-## 5.6 Snapshots
+### 5.6 Snapshots
 
 Replaying millions of events can be expensive.
 
@@ -981,7 +981,7 @@ S_6 = apply(apply(S_4,E_5),E_6)
 
 Snapshots are optimizations. The event history remains the authoritative source.
 
-## 5.7 Event sourcing vs audit logging
+### 5.7 Event sourcing vs audit logging
 
 | Property          | Event Sourcing                | Audit Logging            |
 | ----------------- | ----------------------------- | ------------------------ |
@@ -994,9 +994,9 @@ Snapshots are optimizations. The event history remains the authoritative source.
 
 ---
 
-# 6. Transactional Outbox Pattern
+### 6. Transactional Outbox Pattern
 
-## 6.1 The dual-write problem
+### 6.1 The dual-write problem
 
 Consider this code:
 
@@ -1034,7 +1034,7 @@ A worker may receive an event for a document that was never committed.
 
 This is the dual-write problem.
 
-## 6.2 Outbox solution
+### 6.2 Outbox solution
 
 The transactional outbox stores the business record and an event record in the same database transaction.
 
@@ -1064,7 +1064,7 @@ If the transaction commits, both records exist.
 
 If it rolls back, neither record exists.
 
-## 6.3 Outbox schema
+### 6.3 Outbox schema
 
 ```sql
 CREATE TABLE outbox_events (
@@ -1082,7 +1082,7 @@ ON outbox_events(created_at)
 WHERE published_at IS NULL;
 ```
 
-## 6.4 Atomic business write
+### 6.4 Atomic business write
 
 ```sql
 BEGIN;
@@ -1118,7 +1118,7 @@ COMMIT;
 
 The database guarantees atomicity for these two inserts because they share one transaction.
 
-## 6.5 Outbox publisher
+### 6.5 Outbox publisher
 
 A publisher periodically claims unpublished records and sends them to the broker.
 
@@ -1143,7 +1143,7 @@ This query is only part of a complete implementation. A production publisher sho
 
 Never hold a database transaction open across a slow broker network request unless the design explicitly accepts the resulting lock and connection costs.
 
-## 6.6 The duplicate publishing problem
+### 6.6 The duplicate publishing problem
 
 Consider:
 
@@ -1165,7 +1165,7 @@ Therefore:
 - Publisher state must be recoverable.
 - Broker acknowledgement and outbox updates must be handled carefully.
 
-## 6.7 CDC-based outbox
+### 6.7 CDC-based outbox
 
 Change Data Capture can read committed outbox rows from the database transaction log and publish them to a broker.
 
@@ -1199,9 +1199,9 @@ CDC reduces the need for polling but introduces connector operations, offset man
 
 ---
 
-# 7. Idempotency
+### 7. Idempotency
 
-## 7.1 Definition
+### 7.1 Definition
 
 An operation is idempotent if repeating it produces the same intended result as performing it once.
 
@@ -1224,7 +1224,7 @@ Worker retries.
 
 Without idempotency, the retry may create duplicate chunks, vectors, billing records, or notifications.
 
-## 7.2 Idempotency in RAG
+### 7.2 Idempotency in RAG
 
 | Operation            | Idempotency requirement                                   |
 | -------------------- | --------------------------------------------------------- |
@@ -1236,7 +1236,7 @@ Without idempotency, the retry may create duplicate chunks, vectors, billing rec
 | Document deletion    | Repeated deletion should be safe                          |
 | Billing              | Never charge twice for one logical operation              |
 
-## 7.3 Idempotency key
+### 7.3 Idempotency key
 
 A client can send a unique idempotency key:
 
@@ -1259,7 +1259,7 @@ If the same key and equivalent request are submitted again, return the stored re
 
 If the same key is reused with a different request payload, reject it.
 
-## 7.4 Python implementation
+### 7.4 Python implementation
 
 ```python
 import hashlib
@@ -1325,7 +1325,7 @@ class IdempotencyService:
 
 This is illustrative. A production implementation needs atomic key reservation, uniqueness constraints, lease expiration, concurrency handling, and a clearly defined retry policy.
 
-## 7.5 Stable vector IDs
+### 7.5 Stable vector IDs
 
 A common strategy is to derive chunk IDs from stable document identity and version.
 
@@ -1372,9 +1372,9 @@ A changed document version should produce different identities or an explicitly 
 
 ---
 
-# 8. Distributed Transactions
+### 8. Distributed Transactions
 
-## 8.1 Definition
+### 8.1 Definition
 
 A distributed transaction attempts to maintain a coordinated transactional outcome across multiple independent resources.
 
@@ -1397,7 +1397,7 @@ A failure in one resource can leave the overall workflow partially completed.
 
 Traditional ACID transactions apply within a transactional database boundary. They do not automatically extend across unrelated databases and services.
 
-## 8.2 Two-Phase Commit (2PC)
+### 8.2 Two-Phase Commit (2PC)
 
 Two-Phase Commit is a distributed transaction protocol with two main phases.
 
@@ -1439,7 +1439,7 @@ Coordinator
 
 If a participant votes NO, the coordinator requests abort.
 
-## 8.3 2PC limitations
+### 8.3 2PC limitations
 
 - Coordinator failure can block participants.
 - Participants may hold locks while waiting.
@@ -1452,7 +1452,7 @@ If a participant votes NO, the coordinator requests abort.
 
 It is generally not the preferred coordination model for an ingestion pipeline involving OCR, external embedding APIs, object storage, and vector databases.
 
-## 8.4 Saga vs 2PC
+### 8.4 Saga vs 2PC
 
 | Property         | Two-Phase Commit                   | Saga                           |
 | ---------------- | ---------------------------------- | ------------------------------ |
@@ -1464,7 +1464,7 @@ It is generally not the preferred coordination model for an ingestion pipeline i
 | Availability     | Can block                          | Can continue with recovery     |
 | Best suited for  | Compatible transactional resources | Distributed business workflows |
 
-## 8.5 Practical RAG strategy
+### 8.5 Practical RAG strategy
 
 A common approach:
 
@@ -1478,9 +1478,9 @@ Do not attempt to make every service participate in one global transaction.
 
 ---
 
-# 9. Consistency Models
+### 9. Consistency Models
 
-## 9.1 Why consistency matters
+### 9.1 Why consistency matters
 
 Suppose a user uploads a document and immediately asks a question about it.
 
@@ -1490,7 +1490,7 @@ The application may return no results even though the upload request succeeded.
 
 This is a consistency problem across independently updated systems.
 
-## 9.2 Strong consistency
+### 9.2 Strong consistency
 
 A read always observes the latest successfully committed write according to the system's consistency guarantees.
 
@@ -1505,7 +1505,7 @@ Strong consistency is useful when stale data would violate a critical business r
 
 It can require coordination and may increase latency or reduce availability during partitions, depending on the system.
 
-## 9.3 Eventual consistency
+### 9.3 Eventual consistency
 
 Replicas or projections may temporarily disagree, but converge if updates stop and processing succeeds.
 
@@ -1519,7 +1519,7 @@ T5: Read model converges
 
 Eventual consistency is common in RAG systems because indexing and embedding generation are asynchronous.
 
-## 9.4 Read-your-writes consistency
+### 9.4 Read-your-writes consistency
 
 A user should be able to observe their own successful writes.
 
@@ -1531,7 +1531,7 @@ Possible implementation:
 4. Provide a temporary read-your-writes path.
 5. Return an explicit not-yet-indexed response when appropriate.
 
-## 9.5 Monotonic reads
+### 9.5 Monotonic reads
 
 A client should not observe an older state after it has already observed a newer state.
 
@@ -1551,7 +1551,7 @@ Solutions include:
 - Read-your-writes tokens.
 - Monotonic version checks in the client.
 
-## 9.6 Consistency comparison
+### 9.6 Consistency comparison
 
 | Model                | Guarantee                              | Example                     |
 | -------------------- | -------------------------------------- | --------------------------- |
@@ -1561,7 +1561,7 @@ Solutions include:
 | Monotonic reads      | No backward movement in observed state | Ingestion progress          |
 | Causal consistency   | Causally related events remain ordered | Upload before indexing      |
 
-## 9.7 Version-based consistency
+### 9.7 Version-based consistency
 
 Assign a monotonically increasing version to each document.
 
@@ -1591,7 +1591,7 @@ The retrieval service can:
 
 This prevents the system from silently treating an older index as current.
 
-## 9.8 Vector and metadata consistency
+### 9.8 Vector and metadata consistency
 
 The metadata database and vector database are often updated separately.
 
@@ -1619,9 +1619,9 @@ The authorization layer must not depend solely on asynchronous vector deletion f
 
 ---
 
-# 10. Message Queues
+### 10. Message Queues
 
-## 10.1 Definition
+### 10.1 Definition
 
 A message queue decouples producers from consumers.
 
@@ -1651,7 +1651,7 @@ In RAG, queues are useful for:
 - Reprocessing.
 - Evaluation jobs.
 
-## 10.2 Why use queues?
+### 10.2 Why use queues?
 
 ### Decoupling
 
@@ -1673,7 +1673,7 @@ Transient failures can be retried without requiring the client to resubmit the o
 
 Consumers can process work at a controlled rate.
 
-## 10.3 Queue-based ingestion architecture
+### 10.3 Queue-based ingestion architecture
 
 ```text
                 UPLOAD API
@@ -1712,7 +1712,7 @@ Consumers can process work at a controlled rate.
 
 A production design should separate queues by workload when they have different resource profiles and service-level requirements.
 
-## 10.4 Queue vs event stream
+### 10.4 Queue vs event stream
 
 | Property          | Task Queue                       | Event Stream                |
 | ----------------- | -------------------------------- | --------------------------- |
@@ -1725,7 +1725,7 @@ A production design should separate queues by workload when they have different 
 
 These are conceptual distinctions, not absolute product boundaries. Many brokers support both queue-like and stream-like behavior.
 
-## 10.5 Consumer acknowledgement
+### 10.5 Consumer acknowledgement
 
 A consumer should acknowledge a message only after the required durable operation succeeds.
 
@@ -1753,7 +1753,7 @@ The exact acknowledgement and retry APIs depend on the broker.
 
 Do not acknowledge before processing is durable. Otherwise, a worker crash can cause message loss.
 
-## 10.6 At-most-once, at-least-once, and effectively-once processing
+### 10.6 At-most-once, at-least-once, and effectively-once processing
 
 | Delivery model   | Meaning                                                            | Main risk            |
 | ---------------- | ------------------------------------------------------------------ | -------------------- |
@@ -1768,9 +1768,9 @@ A broker's exactly-once feature does not automatically make external API calls, 
 
 ---
 
-# 11. Dead-Letter Queues (DLQ)
+### 11. Dead-Letter Queues (DLQ)
 
-## 11.1 Definition
+### 11.1 Definition
 
 A Dead-Letter Queue stores messages that cannot be processed successfully under the configured retry policy.
 
@@ -1799,7 +1799,7 @@ Example:
                                     DLQ
 ```
 
-## 11.2 Why messages reach DLQ
+### 11.2 Why messages reach DLQ
 
 - Corrupt PDF.
 - Unsupported file type.
@@ -1811,7 +1811,7 @@ Example:
 - Malformed metadata.
 - Unrecoverable application bug.
 
-## 11.3 Retry classification
+### 11.3 Retry classification
 
 Not all errors should be retried.
 
@@ -1826,7 +1826,7 @@ Not all errors should be retried.
 | Invalid embedding dimensions | No until configuration fixed | Contract mismatch              |
 | Database connection reset    | Yes                          | Potentially transient          |
 
-## 11.4 Exponential backoff
+### 11.4 Exponential backoff
 
 A common retry schedule is:
 
@@ -1870,7 +1870,7 @@ def retry_delay(
     return random.uniform(0, upper_bound)
 ```
 
-## 11.5 DLQ message metadata
+### 11.5 DLQ message metadata
 
 Store enough information to diagnose and replay the message.
 
@@ -1891,7 +1891,7 @@ Store enough information to diagnose and replay the message.
 
 Avoid storing raw document contents, secrets, or unnecessary PII in DLQ records.
 
-## 11.6 DLQ replay
+### 11.6 DLQ replay
 
 A safe replay workflow:
 
@@ -1908,9 +1908,9 @@ Do not blindly replay all DLQ messages. A deletion event, stale indexing event, 
 
 ---
 
-# 12. Ingestion Workflow Orchestration
+### 12. Ingestion Workflow Orchestration
 
-## 12.1 Why orchestration is important
+### 12.1 Why orchestration is important
 
 RAG ingestion is a long-running workflow involving multiple services.
 
@@ -1926,7 +1926,7 @@ A simple linear implementation is insufficient when:
 
 The orchestration layer manages the lifecycle and recovery of these operations.
 
-## 12.2 Complete ingestion workflow
+### 12.2 Complete ingestion workflow
 
 ```text
                 DOCUMENT UPLOAD
@@ -1987,7 +1987,7 @@ The orchestration layer manages the lifecycle and recovery of these operations.
                   COMPLETED
 ```
 
-## 12.3 Workflow state model
+### 12.3 Workflow state model
 
 Example states:
 
@@ -2009,7 +2009,7 @@ Example states:
 
 Do not use a single boolean such as `is_processed` to represent a multi-stage workflow.
 
-## 12.4 Workflow database schema
+### 12.4 Workflow database schema
 
 A simplified relational model:
 
@@ -2054,7 +2054,7 @@ In a production implementation, consider:
 - Workflow deadlines.
 - Schema versioning.
 
-## 12.5 Document versioning
+### 12.5 Document versioning
 
 Suppose a user uploads a new version while the previous version is still being indexed.
 
@@ -2087,7 +2087,7 @@ If zero rows are updated, the worker is processing an outdated version.
 
 The old workflow should be marked superseded or cancelled according to the business rules.
 
-## 12.6 Workflow orchestration with Python
+### 12.6 Workflow orchestration with Python
 
 A simplified state-aware workflow:
 
@@ -2190,7 +2190,7 @@ class DocumentIngestionWorkflow:
 
 This code illustrates state transitions, not a complete durable workflow engine. The workflow should execute in a worker with persistent state, bounded concurrency, retry classification, and restart recovery.
 
-## 12.7 Workflow engines
+### 12.7 Workflow engines
 
 For complex workflows, consider a durable orchestration engine.
 
@@ -2216,7 +2216,7 @@ For example, Temporal can coordinate an ingestion workflow while Kafka carries d
 
 ---
 
-# 13. Backpressure and Queue Management
+### 13. Backpressure and Queue Management
 
 Backpressure prevents producers from overwhelming downstream consumers.
 
@@ -2274,7 +2274,7 @@ For multiple workers, total service capacity must account for worker count and a
 
 ---
 
-# 14. Multi-Tenant Event Processing
+### 14. Multi-Tenant Event Processing
 
 A multi-tenant RAG platform must preserve tenant isolation across every asynchronous boundary.
 
@@ -2306,7 +2306,7 @@ A queue message is not an authorization token. Consumers must not trust tenant i
 
 ---
 
-# 15. Observability for Distributed Workflows
+### 15. Observability for Distributed Workflows
 
 A distributed workflow needs a traceable identity across services.
 
@@ -2366,7 +2366,7 @@ Avoid putting document content, secrets, or sensitive user data into logs and tr
 
 ---
 
-# 16. Failure Scenarios and Recovery
+### 16. Failure Scenarios and Recovery
 
 | Failure                                     | Consequence                  | Recovery strategy                         |
 | ------------------------------------------- | ---------------------------- | ----------------------------------------- |
@@ -2383,7 +2383,7 @@ Avoid putting document content, secrets, or sensitive user data into logs and tr
 | Embedding provider rate-limits              | Processing slows             | Concurrency limits and delayed retries    |
 | Poison message                              | Repeated worker failure      | Retry limit and DLQ                       |
 
-## 16.1 Reconciliation jobs
+### 16.1 Reconciliation jobs
 
 Even a well-designed distributed system can develop inconsistent state.
 
@@ -2418,7 +2418,7 @@ Reconciliation should be safe, bounded, observable, and idempotent.
 
 ---
 
-# 17. Recommended Production RAG Architecture
+### 17. Recommended Production RAG Architecture
 
 ```text
                        CLIENT
@@ -2479,7 +2479,7 @@ Reconciliation should be safe, bounded, observable, and idempotent.
         REDIS <----- Cache and rate-limit state
 ```
 
-## 17.1 Pattern selection
+### 17.1 Pattern selection
 
 | Requirement                           | Recommended pattern       |
 | ------------------------------------- | ------------------------- |
@@ -2497,9 +2497,9 @@ Reconciliation should be safe, bounded, observable, and idempotent.
 
 ---
 
-# 18. Advanced Design Considerations
+### 18. Advanced Design Considerations
 
-## 18.1 Schema evolution
+### 18.1 Schema evolution
 
 Events are contracts between independently deployed services.
 
@@ -2534,7 +2534,7 @@ Prefer backward-compatible evolution:
 
 Never assume every consumer deploys simultaneously.
 
-## 18.2 Partitioning
+### 18.2 Partitioning
 
 For Kafka-like systems, messages are partitioned to enable parallel processing.
 
@@ -2556,7 +2556,7 @@ Partition strategy must balance:
 - Consumer parallelism.
 - Tenant fairness.
 
-## 18.3 Priority queues
+### 18.3 Priority queues
 
 Not all ingestion jobs have the same business priority.
 
@@ -2577,7 +2577,7 @@ Separate queues or scheduling policies can prevent bulk jobs from delaying inter
 
 Priority must be balanced with starvation prevention.
 
-## 18.4 Re-indexing
+### 18.4 Re-indexing
 
 Embedding models and chunking strategies change over time.
 
@@ -2613,7 +2613,7 @@ Do not overwrite the active index before the replacement has been validated.
 
 ---
 
-# 19. Interview Questions and Answers
+### 19. Interview Questions and Answers
 
 ### Q1. What is CQRS?
 
@@ -2697,7 +2697,7 @@ Use asynchronous ingestion, durable queues, bounded worker concurrency, tenant-a
 
 ---
 
-# 20. Practical Assignments
+### 20. Practical Assignments
 
 ## Assignment 1 — CQRS implementation
 
@@ -2795,7 +2795,7 @@ Explain the failure behavior of every component.
 
 ---
 
-# 21. Knowledge Checklist
+### 21. Knowledge Checklist
 
 - [ ] Explain CQRS and its read/write models.
 - [ ] Distinguish commands from events.
@@ -2828,7 +2828,7 @@ Explain the failure behavior of every component.
 
 ---
 
-# 22. Official References and Further Reading
+### 22. Official References and Further Reading
 
 ## Distributed systems
 

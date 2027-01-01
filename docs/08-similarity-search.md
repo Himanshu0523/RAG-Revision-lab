@@ -194,6 +194,8 @@ A \cdot B =
 Python:
 
 ```python
+import numpy as np
+
 def dot_product(a, b):
     return float(np.dot(a, b))
 ```

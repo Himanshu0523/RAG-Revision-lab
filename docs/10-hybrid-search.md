@@ -7,7 +7,7 @@
 
 ---
 
-# 1. Learning Objectives
+## 1. Learning Objectives
 
 After completing this chapter, you should understand:
 
@@ -27,7 +27,7 @@ After completing this chapter, you should understand:
 
 ---
 
-# 2. What Is Hybrid Search?
+## 2. What Is Hybrid Search?
 
 Hybrid search combines two or more retrieval techniques to improve the relevance of search results.
 
@@ -42,7 +42,7 @@ Sparse retrieval finds documents containing matching terms.
 
 Combining them helps address the weaknesses of each method.
 
-## Example
+### Example
 
 User query:
 
@@ -73,7 +73,7 @@ Sparse retrieval may strongly identify Documents A and B because they contain th
 
 Hybrid search combines both candidate lists to produce a stronger ranking.
 
-## Basic architecture
+### Basic architecture
 
 ```text
                   USER QUERY
@@ -115,11 +115,11 @@ Hybrid search combines both candidate lists to produce a stronger ranking.
 
 ---
 
-# 3. Why Hybrid Search Is Needed
+## 3. Why Hybrid Search Is Needed
 
 No individual retrieval algorithm is optimal for every query.
 
-## 3.1 Dense retrieval limitations
+### 3.1 Dense retrieval limitations
 
 Dense retrieval uses embedding models to represent text as vectors.
 
@@ -152,7 +152,7 @@ However, dense retrieval can struggle with:
 - Source-code symbols.
 - Version-specific terminology.
 
-## 3.2 Sparse retrieval limitations
+### 3.2 Sparse retrieval limitations
 
 Sparse retrieval relies on lexical matching and term importance.
 
@@ -174,7 +174,7 @@ However, sparse retrieval can struggle with:
 - Conceptual questions.
 - Queries that do not share vocabulary with the source.
 
-## 3.3 Comparison
+### 3.3 Comparison
 
 | Feature                    | Dense retrieval   | Sparse retrieval   |
 | -------------------------- | ----------------- | ------------------ |
@@ -189,7 +189,7 @@ However, sparse retrieval can struggle with:
 | Main technique             | Vector similarity | Term-based ranking |
 | Typical algorithm          | Cosine similarity | BM25               |
 
-## Core principle
+### Core principle
 
 Dense and sparse retrieval are complementary.
 
@@ -197,7 +197,7 @@ Hybrid search uses their different strengths to improve candidate coverage and r
 
 ---
 
-# 4. Mathematical Foundation
+## 4. Mathematical Foundation
 
 A hybrid search system receives a query \(q\) and a document \(d\).
 
@@ -236,9 +236,9 @@ Common fusion approaches:
 
 ---
 
-# 5. Reciprocal Rank Fusion (RRF)
+## 5. Reciprocal Rank Fusion (RRF)
 
-## 5.1 Definition
+### 5.1 Definition
 
 Reciprocal Rank Fusion combines multiple ranked result lists using their positions rather than their original scores.
 
@@ -258,7 +258,7 @@ Directly adding these scores is not meaningful without calibration.
 
 RRF avoids this problem by using ranks.
 
-## 5.2 Formula
+### 5.2 Formula
 
 \[
 RRF(d)=
@@ -281,7 +281,7 @@ k=60
 
 This is a conventional starting value, not a universally optimal setting.
 
-## 5.3 Example
+### 5.3 Example
 
 Dense results:
 
@@ -334,7 +334,7 @@ The fused ranking is:
 
 Documents appearing in multiple lists can accumulate evidence from both retrieval systems.
 
-## 5.4 Python implementation
+### 5.4 Python implementation
 
 ```python
 from collections import defaultdict
@@ -372,7 +372,7 @@ hybrid_results = reciprocal_rank_fusion(
 print(hybrid_results)
 ```
 
-## 5.5 Advantages
+### 5.5 Advantages
 
 - Does not require matching score scales.
 - Simple to implement.
@@ -380,14 +380,14 @@ print(hybrid_results)
 - Combines multiple ranked lists.
 - Supports more than two retrieval methods.
 
-## 5.6 Limitations
+### 5.6 Limitations
 
 - Ignores the magnitude of original retrieval scores.
 - Treats rank differences according to a fixed formula.
 - Does not learn query-specific fusion weights.
 - Results depend on candidate list depth and ranking quality.
 
-## When to use RRF
+### When to use RRF
 
 Use RRF when:
 
@@ -398,9 +398,9 @@ Use RRF when:
 
 ---
 
-# 6. Weighted Score Fusion
+## 6. Weighted Score Fusion
 
-## 6.1 Definition
+### 6.1 Definition
 
 Weighted fusion combines the numerical scores from different retrieval methods.
 
@@ -430,7 +430,7 @@ Sparse weight = 0.3
 
 This configuration prioritizes dense retrieval.
 
-## 6.2 Example
+### 6.2 Example
 
 Suppose:
 
@@ -468,7 +468,7 @@ Ranking:
 3. Document C -> 0.722
 ```
 
-## 6.3 Important: Score normalization
+### 6.3 Important: Score normalization
 
 Dense and sparse retrieval scores may have different distributions.
 
@@ -490,7 +490,7 @@ Adding raw scores directly can make BM25 dominate.
 
 Normalization is often necessary.
 
-### Min-max normalization
+#### Min-max normalization
 
 \[
 S_{norm}=
@@ -517,7 +517,7 @@ Then:
 S_{norm}=\frac{15-10}{20-10}=0.5
 \]
 
-### Python implementation
+#### Python implementation
 
 ```python
 def min_max_normalize(scores):
@@ -576,7 +576,7 @@ def weighted_fusion(
     )
 ```
 
-## 6.4 Normalization limitations
+### 6.4 Normalization limitations
 
 Min-max normalization depends on the candidate set.
 
@@ -593,7 +593,7 @@ Missing results should also be handled carefully. Assigning zero to a missing sc
 
 ---
 
-# 7. RRF vs Weighted Fusion
+## 7. RRF vs Weighted Fusion
 
 | Feature                  | RRF                | Weighted score fusion       |
 | ------------------------ | ------------------ | --------------------------- |
@@ -607,7 +607,7 @@ Missing results should also be handled carefully. Assigning zero to a missing sc
 | Complexity               | Low                | Moderate                    |
 | Strong baseline          | Yes                | Yes, with calibrated scores |
 
-### Which should you choose?
+#### Which should you choose?
 
 Start with RRF when score distributions differ substantially.
 
@@ -622,7 +622,7 @@ Benchmark both rather than assuming one is universally superior.
 
 ---
 
-# 8. Hybrid Search Query Processing
+## 8. Hybrid Search Query Processing
 
 The retrieval pipeline begins with query processing.
 
@@ -662,7 +662,7 @@ The lexical representation preserves exact terminology for BM25.
 
 **Important:** Query rewriting should not discard identifiers, version numbers, or negation.
 
-## Query preprocessing techniques
+### Query preprocessing techniques
 
 | Technique          | Purpose                                     |
 | ------------------ | ------------------------------------------- |
@@ -679,9 +679,9 @@ Preprocessing must be compatible with the language and search engine.
 
 ---
 
-# 9. Hybrid Search with Query Expansion
+## 9. Hybrid Search with Query Expansion
 
-## 9.1 Definition
+### 9.1 Definition
 
 Query expansion adds related terms to improve retrieval coverage.
 
@@ -701,9 +701,9 @@ JWT token renewal refresh token access token rotation
 
 The expanded terms can improve lexical recall.
 
-## 9.2 Methods
+### 9.2 Methods
 
-### Synonym expansion
+#### Synonym expansion
 
 ```text
 Database:
@@ -712,7 +712,7 @@ Database
 Data store
 ```
 
-### Domain vocabulary expansion
+#### Domain vocabulary expansion
 
 ```text
 JWT:
@@ -722,7 +722,7 @@ Refresh token
 Token rotation
 ```
 
-### Model-generated expansion
+#### Model-generated expansion
 
 An LLM can produce related search queries.
 
@@ -739,7 +739,7 @@ Expanded:
 - token rotation
 ```
 
-## 9.3 Risks
+### 9.3 Risks
 
 - Query drift.
 - Increased irrelevant matches.
@@ -751,7 +751,7 @@ Preserve the original query and evaluate expansion independently.
 
 ---
 
-# 10. Query Routing
+## 10. Query Routing
 
 Different queries benefit from different retrieval strategies.
 
@@ -796,13 +796,13 @@ A production router should have a fallback strategy when classification confiden
 
 ---
 
-# 11. Hybrid Search with Qdrant
+## 11. Hybrid Search with Qdrant
 
 Qdrant supports hybrid retrieval using named dense and sparse vectors and query fusion.
 
 This allows a single point to contain multiple representations.
 
-## 11.1 Install
+### 11.1 Install
 
 ```bash
 pip install qdrant-client sentence-transformers fastembed
@@ -824,7 +824,7 @@ docker run -p 6333:6333 -p 6334:6334 `
   qdrant/qdrant
 ```
 
-## 11.2 Initialize models
+### 11.2 Initialize models
 
 ```python
 from qdrant_client import QdrantClient, models
@@ -846,9 +846,11 @@ sparse_model = SparseTextEmbedding(
 COLLECTION = "hybrid_documents"
 ```
 
-## 11.3 Create a hybrid collection
+### 11.3 Create a hybrid collection
 
 ```python
+from qdrant_client import models
+
 client.create_collection(
     collection_name=COLLECTION,
     vectors_config={
@@ -869,7 +871,7 @@ client.create_collection(
 
 Do not recreate an existing collection without checking its schema and data first.
 
-## 11.4 Index documents
+### 11.4 Index documents
 
 ```python
 documents = [
@@ -925,7 +927,7 @@ client.upsert(
 )
 ```
 
-## 11.5 Hybrid query with RRF
+### 11.5 Hybrid query with RRF
 
 ```python
 def hybrid_search(query: str, limit: int = 5):
@@ -988,7 +990,7 @@ for result in results:
 
 ---
 
-# 12. Hybrid Search with Elasticsearch
+## 12. Hybrid Search with Elasticsearch
 
 Elasticsearch supports lexical search through its inverted index and BM25 scoring.
 
@@ -996,7 +998,7 @@ Dense vector search can also be configured using vector fields and kNN search.
 
 A hybrid architecture can combine lexical and vector candidate retrieval.
 
-## 12.1 Example mapping
+### 12.1 Example mapping
 
 ```json
 {
@@ -1019,7 +1021,7 @@ A hybrid architecture can combine lexical and vector candidate retrieval.
 }
 ```
 
-## 12.2 Lexical search
+### 12.2 Lexical search
 
 ```json
 {
@@ -1031,7 +1033,7 @@ A hybrid architecture can combine lexical and vector candidate retrieval.
 }
 ```
 
-## 12.3 Vector search
+### 12.3 Vector search
 
 ```json
 {
@@ -1046,7 +1048,7 @@ A hybrid architecture can combine lexical and vector candidate retrieval.
 
 The example vector is illustrative; a real query must provide the complete embedding with the configured dimension.
 
-## 12.4 Combining search results
+### 12.4 Combining search results
 
 A hybrid implementation can use:
 
@@ -1059,7 +1061,7 @@ Elasticsearch also provides native retriever capabilities in supported versions.
 
 ---
 
-# 13. Hybrid Search with Other Vector Databases
+## 13. Hybrid Search with Other Vector Databases
 
 | Database      | Hybrid capabilities                                       |
 | ------------- | --------------------------------------------------------- |
@@ -1087,13 +1089,13 @@ Do not select a vector database solely because it supports hybrid search.
 
 ---
 
-# 14. Hybrid Retrieval with Reranking
+## 14. Hybrid Retrieval with Reranking
 
 Hybrid retrieval improves candidate coverage, but its ranking may still contain irrelevant results.
 
 A reranker can improve the final order.
 
-## Architecture
+### Architecture
 
 ```text
                  User Query
@@ -1125,7 +1127,7 @@ A reranker can improve the final order.
                  LLM Context
 ```
 
-## Bi-encoder vs Cross-encoder
+### Bi-encoder vs Cross-encoder
 
 | Feature         | Bi-encoder                    | Cross-encoder                      |
 | --------------- | ----------------------------- | ---------------------------------- |
@@ -1148,7 +1150,7 @@ Context builder:
 Select final 5–10 passages
 ```
 
-## Python example
+### Python example
 
 ```python
 from sentence_transformers import CrossEncoder
@@ -1184,11 +1186,11 @@ The model above is an example English relevance model. Select and evaluate a mod
 
 ---
 
-# 15. Hybrid Search Evaluation
+## 15. Hybrid Search Evaluation
 
 Hybrid search must be evaluated against dense-only and sparse-only baselines.
 
-## 15.1 Evaluation setup
+### 15.1 Evaluation setup
 
 Create a representative query dataset:
 
@@ -1220,9 +1222,9 @@ For every query:
 6. Calculate evaluation metrics.
 7. Compare latency and cost.
 
-## 15.2 Important metrics
+### 15.2 Important metrics
 
-### Recall@K
+#### Recall@K
 
 \[
 Recall@K=
@@ -1235,7 +1237,7 @@ TotalRelevant
 
 Measures whether the system finds relevant evidence.
 
-### Precision@K
+#### Precision@K
 
 \[
 Precision@K=
@@ -1248,7 +1250,7 @@ K
 
 Measures the proportion of returned results that are relevant.
 
-### MRR
+#### MRR
 
 \[
 MRR=
@@ -1259,7 +1261,7 @@ MRR=
 
 Measures the ranking position of the first relevant result.
 
-### nDCG
+#### nDCG
 
 \[
 DCG@K=
@@ -1274,7 +1276,7 @@ nDCG@K=
 
 Measures ranking quality using graded relevance.
 
-## 15.3 Experiment table
+### 15.3 Experiment table
 
 | Configuration     | Recall@10 | Precision@5 | MRR     | nDCG@10 | Latency |
 | ----------------- | --------- | ----------- | ------- | ------- | ------- |
@@ -1288,9 +1290,9 @@ Never insert fabricated benchmark values. Use your own evaluation dataset.
 
 ---
 
-# 16. Hybrid Search Optimization
+## 16. Hybrid Search Optimization
 
-## 16.1 Tune candidate depth
+### 16.1 Tune candidate depth
 
 Example experiments:
 
@@ -1307,7 +1309,7 @@ Final result count:
 
 A larger candidate pool may improve recall, but increases fusion and reranking work.
 
-## 16.2 Tune fusion weights
+### 16.2 Tune fusion weights
 
 For weighted fusion, evaluate:
 
@@ -1321,7 +1323,7 @@ Dense 0.1 / Sparse 0.9
 
 Do not assume one weight is optimal for every query type.
 
-## 16.3 Tune RRF
+### 16.3 Tune RRF
 
 Evaluate different rank constants:
 
@@ -1334,7 +1336,7 @@ k = 100
 
 The impact depends on candidate depth and ranking distributions.
 
-## 16.4 Tune query routing
+### 16.4 Tune query routing
 
 Test:
 
@@ -1345,7 +1347,7 @@ Test:
 - Long natural-language queries.
 - Multilingual queries.
 
-## 16.5 Tune reranking
+### 16.5 Tune reranking
 
 Measure whether reranking improves:
 
@@ -1359,7 +1361,7 @@ Keep the reranker only if the improvement justifies its cost.
 
 ---
 
-# 17. Common Hybrid Search Problems
+## 17. Common Hybrid Search Problems
 
 | Problem                      | Cause                               | Solution                                 |
 | ---------------------------- | ----------------------------------- | ---------------------------------------- |
@@ -1377,7 +1379,7 @@ Keep the reranker only if the improvement justifies its cost.
 
 ---
 
-# 18. Production Architecture
+## 18. Production Architecture
 
 A production-grade hybrid RAG system should separate ingestion, retrieval, ranking, and generation.
 
@@ -1444,9 +1446,9 @@ A production-grade hybrid RAG system should separate ingestion, retrieval, ranki
                       Final Response
 ```
 
-## Production requirements
+### Production requirements
 
-### Reliability
+#### Reliability
 
 - Search timeout configuration.
 - Retry policy for transient failures.
@@ -1454,7 +1456,7 @@ A production-grade hybrid RAG system should separate ingestion, retrieval, ranki
 - Health checks.
 - Structured error handling.
 
-### Security
+#### Security
 
 - Tenant isolation.
 - Server-side access filtering.
@@ -1462,7 +1464,7 @@ A production-grade hybrid RAG system should separate ingestion, retrieval, ranki
 - Safe handling of retrieved content.
 - Audit logging.
 
-### Observability
+#### Observability
 
 Track:
 
@@ -1477,7 +1479,7 @@ Track:
 - Query types.
 - Evaluation metrics.
 
-### Versioning
+#### Versioning
 
 Track:
 
@@ -1492,7 +1494,7 @@ A change to one of these components can alter retrieval behavior.
 
 ---
 
-# 19. Graceful Degradation
+## 19. Graceful Degradation
 
 A hybrid search system should not necessarily fail completely when one retrieval backend becomes unavailable.
 
@@ -1531,9 +1533,9 @@ If only one backend succeeds, the system may use its results as a fallback, subj
 
 ---
 
-# 20. Testing Strategy
+## 20. Testing Strategy
 
-## Unit tests
+### Unit tests
 
 - [ ] RRF rank calculation.
 - [ ] Weighted fusion.
@@ -1542,7 +1544,7 @@ If only one backend succeeds, the system may use its results as a fallback, subj
 - [ ] Duplicate removal.
 - [ ] Stable tie-breaking.
 
-## Integration tests
+### Integration tests
 
 - [ ] Dense index query.
 - [ ] Sparse index query.
@@ -1552,7 +1554,7 @@ If only one backend succeeds, the system may use its results as a fallback, subj
 - [ ] Empty-result behavior.
 - [ ] Backend timeout behavior.
 
-## Security tests
+### Security tests
 
 - [ ] Unauthorized document exclusion.
 - [ ] Cross-tenant isolation.
@@ -1560,7 +1562,7 @@ If only one backend succeeds, the system may use its results as a fallback, subj
 - [ ] Deleted-document exclusion.
 - [ ] Cached-result authorization.
 
-## Evaluation tests
+### Evaluation tests
 
 - [ ] Recall@K regression.
 - [ ] Precision@K regression.
@@ -1570,7 +1572,7 @@ If only one backend succeeds, the system may use its results as a fallback, subj
 
 ---
 
-# 21. Recommended Project Structure
+## 21. Recommended Project Structure
 
 ```text
 hybrid-rag/
@@ -1626,73 +1628,73 @@ hybrid-rag/
 
 ---
 
-# 22. Interview Questions and Answers
+## 22. Interview Questions and Answers
 
-### Q1. What is hybrid search?
+#### Q1. What is hybrid search?
 
 Hybrid search combines multiple retrieval approaches, commonly dense vector search and sparse lexical search, to improve evidence retrieval.
 
-### Q2. Why is hybrid search better than dense retrieval alone?
+#### Q2. Why is hybrid search better than dense retrieval alone?
 
 It can recover exact terms, identifiers, and technical keywords that semantic retrieval may miss while preserving semantic matching capabilities.
 
-### Q3. What is RRF?
+#### Q3. What is RRF?
 
 Reciprocal Rank Fusion combines multiple ranked lists using reciprocal rank contributions.
 
-### Q4. Why does RRF not require score normalization?
+#### Q4. Why does RRF not require score normalization?
 
 It uses document ranks instead of combining the original scores, so incompatible score scales are less problematic.
 
-### Q5. What is weighted score fusion?
+#### Q5. What is weighted score fusion?
 
 It combines numerical retrieval scores using configurable weights, generally after ensuring the scores are comparable.
 
-### Q6. What is the difference between RRF and weighted fusion?
+#### Q6. What is the difference between RRF and weighted fusion?
 
 RRF combines ranking positions. Weighted fusion combines numerical scores. Weighted fusion requires more careful score calibration.
 
-### Q7. Why is BM25 useful in technical RAG?
+#### Q7. Why is BM25 useful in technical RAG?
 
 It is effective for exact terminology, function names, identifiers, error codes, and other lexical matches.
 
-### Q8. Can hybrid search work without an embedding model?
+#### Q8. Can hybrid search work without an embedding model?
 
 Yes. Multiple lexical or structured search systems can be combined, but the common RAG implementation combines dense embeddings with sparse retrieval.
 
-### Q9. What is query expansion?
+#### Q9. What is query expansion?
 
 Query expansion adds related terminology or alternative formulations to improve retrieval coverage.
 
-### Q10. What is query routing?
+#### Q10. What is query routing?
 
 Query routing selects an appropriate retrieval strategy according to query characteristics.
 
-### Q11. What is the role of a cross-encoder?
+#### Q11. What is the role of a cross-encoder?
 
 It evaluates query-document pairs jointly and can rerank a candidate set more accurately than a simple embedding similarity score, at greater computational cost.
 
-### Q12. Why is candidate depth important?
+#### Q12. Why is candidate depth important?
 
 The fusion algorithm cannot recover relevant documents that neither initial retriever returned.
 
-### Q13. How do you evaluate hybrid search?
+#### Q13. How do you evaluate hybrid search?
 
 Use a labeled retrieval dataset and compare Recall@K, Precision@K, MRR, nDCG, latency, and cost against dense-only and sparse-only baselines.
 
-### Q14. How do you handle a failed sparse search backend?
+#### Q14. How do you handle a failed sparse search backend?
 
 Use explicit timeout and health handling. If policy permits, continue with the successful dense results and record the degraded retrieval mode.
 
-### Q15. What is the main challenge in production hybrid search?
+#### Q15. What is the main challenge in production hybrid search?
 
 Balancing retrieval quality, latency, operational complexity, access control, and cost while maintaining consistent evaluation.
 
 ---
 
-# 23. Practical Assignments
+## 23. Practical Assignments
 
-## Assignment 1 — Build Dense and Sparse Retrievers
+### Assignment 1 — Build Dense and Sparse Retrievers
 
 - [ ] Create 100–500 sample documents.
 - [ ] Implement dense embeddings.
@@ -1700,7 +1702,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Build separate retrieval functions.
 - [ ] Return Top-10 results from each.
 
-## Assignment 2 — Implement RRF
+### Assignment 2 — Implement RRF
 
 - [ ] Implement RRF from scratch.
 - [ ] Combine dense and sparse result lists.
@@ -1708,7 +1710,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Test tied scores.
 - [ ] Test different rank constants.
 
-## Assignment 3 — Implement Weighted Fusion
+### Assignment 3 — Implement Weighted Fusion
 
 - [ ] Implement min-max normalization.
 - [ ] Implement weighted score fusion.
@@ -1716,7 +1718,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Compare multiple dense/sparse weights.
 - [ ] Compare with RRF.
 
-## Assignment 4 — Build Hybrid Search with Qdrant
+### Assignment 4 — Build Hybrid Search with Qdrant
 
 - [ ] Create dense vectors.
 - [ ] Create sparse vectors.
@@ -1725,7 +1727,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Apply metadata filters.
 - [ ] Test exact and semantic queries.
 
-## Assignment 5 — Add Reranking
+### Assignment 5 — Add Reranking
 
 - [ ] Retrieve 30–50 candidates.
 - [ ] Implement cross-encoder reranking.
@@ -1733,7 +1735,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Compare nDCG before and after reranking.
 - [ ] Measure latency.
 
-## Assignment 6 — Build Evaluation Pipeline
+### Assignment 6 — Build Evaluation Pipeline
 
 - [ ] Create 50–100 representative queries.
 - [ ] Label relevant document IDs.
@@ -1743,7 +1745,7 @@ Balancing retrieval quality, latency, operational complexity, access control, an
 - [ ] Calculate nDCG@10.
 - [ ] Compare all configurations.
 
-## Assignment 7 — Production Hybrid RAG
+### Assignment 7 — Production Hybrid RAG
 
 Implement:
 
@@ -1793,36 +1795,36 @@ Dense Search         BM25 Search
 
 ---
 
-# 24. Chapter Completion Checklist
+## 24. Chapter Completion Checklist
 
-### Fundamentals
+#### Fundamentals
 
 - [ ] Understand dense and sparse retrieval.
 - [ ] Understand why hybrid search is needed.
 - [ ] Understand score and rank fusion.
 
-### Fusion algorithms
+#### Fusion algorithms
 
 - [ ] Implement RRF.
 - [ ] Implement weighted fusion.
 - [ ] Understand score normalization.
 - [ ] Compare fusion methods.
 
-### Query processing
+#### Query processing
 
 - [ ] Understand query expansion.
 - [ ] Understand query rewriting.
 - [ ] Understand query routing.
 - [ ] Preserve exact identifiers and constraints.
 
-### Implementation
+#### Implementation
 
 - [ ] Build hybrid search with Qdrant.
 - [ ] Understand Elasticsearch hybrid retrieval.
 - [ ] Add a reranker.
 - [ ] Add metadata filtering.
 
-### Production
+#### Production
 
 - [ ] Measure retrieval metrics.
 - [ ] Implement graceful degradation.
@@ -1832,15 +1834,15 @@ Dense Search         BM25 Search
 
 ---
 
-# 25. Recommended References
+## 25. Recommended References
 
-## Research papers
+### Research papers
 
 1. Cormack, Clarke, and Buettcher — [Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods](https://doi.org/10.1145/1571941.1572114)
 2. Robertson and Zaragoza — [The Probabilistic Relevance Framework: BM25 and Beyond](https://doi.org/10.1561/1500000019)
 3. Lewis et al. — [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
 
-## Documentation
+### Documentation
 
 - [Qdrant Hybrid Queries](https://qdrant.tech/documentation/search/hybrid-queries/)
 - [Qdrant Query API](https://qdrant.tech/documentation/search/)
@@ -1852,7 +1854,7 @@ Dense Search         BM25 Search
 
 ---
 
-# 26. Final Summary
+## 26. Final Summary
 
 Hybrid search combines multiple retrieval approaches to improve the relevance and coverage of retrieved evidence.
 

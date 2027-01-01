@@ -3132,7 +3132,7 @@ Discuss:
 
 ---
 
-# RAG Documentation Series — Completion
+## RAG Documentation Series — Completion
 
 **Chapter 36 complete: Advanced RAG System Design.**
 
