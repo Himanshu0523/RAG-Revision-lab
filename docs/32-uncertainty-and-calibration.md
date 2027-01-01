@@ -880,6 +880,8 @@ def fit_temperature(
 Usage:
 
 ```python
+import torch
+
 temperature = fit_temperature(
     validation_logits,
     validation_labels
@@ -1220,6 +1222,8 @@ def conformal_prediction_set(
 Usage:
 
 ```python
+import numpy as np
+
 calibration_probabilities = np.array([
     [0.80, 0.15, 0.05],
     [0.10, 0.75, 0.15],
