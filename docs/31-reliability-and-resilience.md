@@ -79,16 +79,16 @@ These concepts are related but not interchangeable.
 
 Availability measures the proportion of time a service is operational.
 
-\[
+```math
 Availability = \frac{Uptime}{Total\ Time}
-\]
+```
 
 Another formulation:
 
-\[
+```math
 Availability =
 \frac{MTBF}{MTBF + MTTR}
-\]
+```
 
 Where:
 
@@ -111,9 +111,9 @@ Higher availability targets usually require greater infrastructure and operation
 
 Mean Time Between Failures estimates the average operating time between failures.
 
-\[
+```math
 MTBF = \frac{Total\ Operating\ Time}{Number\ of\ Failures}
-\]
+```
 
 A higher MTBF generally indicates fewer failures.
 
@@ -121,9 +121,9 @@ A higher MTBF generally indicates fewer failures.
 
 Mean Time To Repair or Recover measures the average time required to restore a failed component.
 
-\[
+```math
 MTTR = \frac{Total\ Repair\ Time}{Number\ of\ Repairs}
-\]
+```
 
 Reducing MTTR requires:
 
@@ -141,16 +141,16 @@ An error budget is the amount of unreliability permitted by a service-level obje
 
 For a 99.9% availability SLO:
 
-\[
+```math
 Error\ Budget = 1 - 0.999 = 0.001
-\]
+```
 
 For a 30-day month:
 
-\[
+```math
 30 \times 24 \times 60 \times 0.001
 = 43.2\ minutes
-\]
+```
 
 If the service exceeds its error budget, the team may reduce risky deployments and prioritize reliability improvements.
 
@@ -173,9 +173,9 @@ Assume a RAG ingestion platform receives:
 
 The backlog grows by:
 
-\[
+```math
 10000 - 2000 = 8000
-\]
+```
 
 documents per minute.
 
@@ -262,28 +262,28 @@ This example controls only in-process work. Production systems generally require
 
 Let:
 
-- \(\lambda\) = arrival rate.
-- \(\mu\) = service rate.
+- $`\lambda`$ = arrival rate.
+- $`\mu`$ = service rate.
 
 For a simple single-server queue, stable operation generally requires:
 
-\[
+```math
 \lambda < \mu
-\]
+```
 
 Utilization:
 
-\[
+```math
 \rho = \frac{\lambda}{\mu}
-\]
+```
 
 As utilization approaches 1, queueing delay can rise sharply.
 
-For \(c\) equivalent workers, approximate total service capacity is:
+For $`c`$ equivalent workers, approximate total service capacity is:
 
-\[
+```math
 Capacity \approx c\mu
-\]
+```
 
 This approximation assumes equivalent workers and does not account for shared bottlenecks such as API quotas or database connections.
 
@@ -696,9 +696,9 @@ However, retrying permanent errors wastes resources.
 
 The delay increases after each failed attempt.
 
-\[
+```math
 d_n = \min(d_{\max}, d_0 \times 2^n)
-\]
+```
 
 Example:
 
@@ -719,9 +719,9 @@ Jitter adds randomness to retry delays.
 
 Full jitter:
 
-\[
+```math
 d_n = U(0,\min(d_{\max},d_0 \times 2^n))
-\]
+```
 
 ### 6.4 Python implementation
 
@@ -788,9 +788,9 @@ Suppose a request is retried five times at three different layers:
 
 If every layer independently performs five attempts, the worst-case number of downstream attempts can reach:
 
-\[
+```math
 5 \times 5 \times 5 = 125
-\]
+```
 
 This is retry amplification.
 
