@@ -1,7 +1,7 @@
 
-# 31. Reliability and Resilience in Production RAG Systems
+### 31. Reliability and Resilience in Production RAG Systems
 
-## 1. Introduction to Reliability and Resilience
+### 1. Introduction to Reliability and Resilience
 
 A production RAG system depends on multiple components:
 
@@ -73,9 +73,9 @@ These concepts are related but not interchangeable.
 
 ---
 
-# 2. Reliability Metrics
+### 2. Reliability Metrics
 
-## 2.1 Availability
+### 2.1 Availability
 
 Availability measures the proportion of time a service is operational.
 
@@ -95,7 +95,7 @@ Where:
 - MTBF = Mean Time Between Failures.
 - MTTR = Mean Time To Repair or Recover.
 
-### Availability examples
+#### Availability examples
 
 | Availability | Approximate downtime per 30-day month |
 | ------------ | ------------------------------------: |
@@ -107,7 +107,7 @@ Where:
 
 Higher availability targets usually require greater infrastructure and operational investment.
 
-## 2.2 MTBF
+### 2.2 MTBF
 
 Mean Time Between Failures estimates the average operating time between failures.
 
@@ -117,7 +117,7 @@ MTBF = \frac{Total\ Operating\ Time}{Number\ of\ Failures}
 
 A higher MTBF generally indicates fewer failures.
 
-## 2.3 MTTR
+### 2.3 MTTR
 
 Mean Time To Repair or Recover measures the average time required to restore a failed component.
 
@@ -135,7 +135,7 @@ Reducing MTTR requires:
 - Backup and restore procedures.
 - Clear incident ownership.
 
-## 2.4 Error budget
+### 2.4 Error budget
 
 An error budget is the amount of unreliability permitted by a service-level objective.
 
@@ -156,15 +156,15 @@ If the service exceeds its error budget, the team may reduce risky deployments a
 
 ---
 
-# 3. Backpressure
+### 3. Backpressure
 
-## 3.1 Definition
+### 3.1 Definition
 
 Backpressure is a flow-control mechanism that prevents a downstream component from receiving more work than it can process.
 
 Without backpressure, a fast producer can overwhelm a slow consumer.
 
-### Example
+#### Example
 
 Assume a RAG ingestion platform receives:
 
@@ -188,7 +188,7 @@ Eventually, the system may experience:
 - Provider rate limits.
 - Cascading failures.
 
-## 3.2 Backpressure architecture
+### 3.2 Backpressure architecture
 
 ```text
               DOCUMENT PRODUCERS
@@ -217,7 +217,7 @@ Eventually, the system may experience:
                          REJECT JOB
 ```
 
-## 3.3 Queue-based backpressure
+### 3.3 Queue-based backpressure
 
 A bounded queue prevents unbounded accumulation.
 
@@ -258,7 +258,7 @@ When the queue reaches capacity, producers wait or reject new work.
 
 This example controls only in-process work. Production systems generally require durable broker-backed queues and explicit admission policies.
 
-## 3.4 Queue stability
+### 3.4 Queue stability
 
 Let:
 
@@ -287,7 +287,7 @@ Capacity \approx c\mu
 
 This approximation assumes equivalent workers and does not account for shared bottlenecks such as API quotas or database connections.
 
-## 3.5 Backpressure strategies
+### 3.5 Backpressure strategies
 
 | Strategy             | Description                  | Use case                      |
 | -------------------- | ---------------------------- | ----------------------------- |
@@ -299,7 +299,7 @@ This approximation assumes equivalent workers and does not account for shared bo
 | Autoscaling          | Increase worker capacity     | Sustained workload growth     |
 | Load shedding        | Drop low-priority work       | Severe overload               |
 
-## 3.6 RAG-specific implementation
+### 3.6 RAG-specific implementation
 
 Use different processing pools:
 
@@ -322,9 +322,9 @@ This prevents bulk re-indexing from starving interactive uploads.
 
 ---
 
-# 4. Bulkhead Pattern
+### 4. Bulkhead Pattern
 
-## 4.1 Definition
+### 4.1 Definition
 
 The bulkhead pattern isolates resources so failure or overload in one subsystem does not consume all resources required by other subsystems.
 
@@ -366,7 +366,7 @@ If OCR jobs consume all workers, embedding and LLM tasks may stop receiving reso
        Resources    Resources     Resources
 ```
 
-## 4.2 Resource isolation
+### 4.2 Resource isolation
 
 Bulkheads can isolate:
 
@@ -380,7 +380,7 @@ Bulkheads can isolate:
 - Tenant workloads.
 - External provider clients.
 
-## 4.3 Python implementation
+### 4.3 Python implementation
 
 ```python
 import asyncio
@@ -416,7 +416,7 @@ Each subsystem has its own concurrency limit.
 
 The limits must be chosen based on actual resource capacity, provider quotas, latency, and workload behavior.
 
-## 4.4 Bulkhead vs backpressure
+### 4.4 Bulkhead vs backpressure
 
 | Property       | Bulkhead                | Backpressure                      |
 | -------------- | ----------------------- | --------------------------------- |
@@ -428,7 +428,7 @@ The limits must be chosen based on actual resource capacity, provider quotas, la
 
 They complement each other.
 
-## 4.5 Tenant-level bulkheads
+### 4.5 Tenant-level bulkheads
 
 A multi-tenant RAG platform should prevent one tenant from monopolizing shared resources.
 
@@ -458,9 +458,9 @@ Possible controls:
 
 ---
 
-# 5. Circuit Breaker Pattern
+### 5. Circuit Breaker Pattern
 
-## 5.1 Definition
+### 5.1 Definition
 
 A circuit breaker prevents repeated calls to a dependency that is likely unavailable.
 
@@ -472,7 +472,7 @@ A circuit breaker has three primary states:
 2. OPEN
 3. HALF-OPEN
 
-## 5.2 Circuit breaker states
+### 5.2 Circuit breaker states
 
 ### CLOSED
 
@@ -513,7 +513,7 @@ Limited Probe
     +---- Failure ----> OPEN
 ```
 
-## 5.3 State transitions
+### 5.3 State transitions
 
 ```text
                  CLOSED
@@ -534,7 +534,7 @@ Limited Probe
           CLOSED          OPEN
 ```
 
-## 5.4 Configuration
+### 5.4 Configuration
 
 Typical configuration:
 
@@ -551,7 +551,7 @@ A robust circuit breaker should distinguish failures that indicate dependency un
 
 For example, a malformed request returning HTTP 400 should not usually count as a provider outage.
 
-## 5.5 Python implementation
+### 5.5 Python implementation
 
 The following is a simplified single-process circuit breaker for illustrating state transitions.
 
@@ -631,7 +631,7 @@ class CircuitBreaker:
 
 This is educational, not production-ready. Concurrent half-open probes require explicit limits, and the lock should not serialize the entire dependency call. Production implementations also need rolling-window metrics, typed failure classification, cancellation handling, and suitable multi-process behavior.
 
-## 5.6 Circuit breaker in RAG
+### 5.6 Circuit breaker in RAG
 
 Consider an embedding provider outage.
 
@@ -660,7 +660,7 @@ Fallback retrieval may use:
 
 The fallback must not silently use embeddings from an incompatible model or vector space.
 
-## 5.7 Circuit breaker vs retry
+### 5.7 Circuit breaker vs retry
 
 | Property    | Retry                          | Circuit Breaker                      |
 | ----------- | ------------------------------ | ------------------------------------ |
@@ -674,9 +674,9 @@ Retries should generally be bounded and circuit-breaker-aware.
 
 ---
 
-# 6. Retry with Exponential Backoff
+### 6. Retry with Exponential Backoff
 
-## 6.1 Why retry?
+### 6.1 Why retry?
 
 Distributed systems experience transient failures:
 
@@ -692,7 +692,7 @@ Retrying may allow an operation to succeed without user intervention.
 
 However, retrying permanent errors wastes resources.
 
-## 6.2 Exponential backoff
+### 6.2 Exponential backoff
 
 The delay increases after each failed attempt.
 
@@ -711,7 +711,7 @@ Example:
 | 5       |        16 seconds |
 | 6       |        32 seconds |
 
-## 6.3 Jitter
+### 6.3 Jitter
 
 If thousands of workers fail at the same time, synchronized retries can overload the recovering dependency.
 
@@ -723,7 +723,7 @@ Full jitter:
 d_n = U(0,\min(d_{\max},d_0 \times 2^n))
 \]
 
-## 6.4 Python implementation
+### 6.4 Python implementation
 
 ```python
 import asyncio
@@ -762,7 +762,7 @@ async def retry_async(
 
 `TransientError` is an application-defined exception representing a retryable failure.
 
-## 6.5 Retry classification
+### 6.5 Retry classification
 
 | Failure                 | Retry policy                              |
 | ----------------------- | ----------------------------------------- |
@@ -778,7 +778,7 @@ async def retry_async(
 | Invalid PDF             | Do not retry unchanged input              |
 | Schema validation error | Do not retry unchanged input              |
 
-## 6.6 Retry amplification
+### 6.6 Retry amplification
 
 Suppose a request is retried five times at three different layers:
 
@@ -805,9 +805,9 @@ Use:
 
 ---
 
-# 7. Timeout Propagation
+### 7. Timeout Propagation
 
-## 7.1 Definition
+### 7.1 Definition
 
 A timeout specifies the maximum duration an operation is allowed to consume.
 
@@ -836,7 +836,7 @@ LLM API
 
 Each component must respect the remaining time budget.
 
-## 7.2 End-to-end deadline
+### 7.2 End-to-end deadline
 
 Suppose the total request deadline is 10 seconds.
 
@@ -853,7 +853,7 @@ Suppose the total request deadline is 10 seconds.
 
 These are illustrative budgets, not universal production defaults.
 
-## 7.3 Timeout hierarchy
+### 7.3 Timeout hierarchy
 
 ```text
 CLIENT DEADLINE: 10s
@@ -875,7 +875,7 @@ QUERY SERVICE: 8s
 
 A downstream operation should not receive more time than the remaining upstream deadline.
 
-## 7.4 Python timeout
+### 7.4 Python timeout
 
 ```python
 import asyncio
@@ -897,11 +897,12 @@ async def retrieve_with_timeout(query):
         )
 ```
 
-## 7.5 Propagating deadlines
+### 7.5 Propagating deadlines
 
 Use a deadline rather than independently assigning long timeouts at every layer.
 
 ```python
+import asyncio
 import time
 
 
@@ -928,7 +929,7 @@ async def query_pipeline(query, deadline):
 
 A real distributed implementation should propagate deadline metadata through HTTP or RPC requests and enforce it at every service boundary.
 
-## 7.6 Timeout types
+### 7.6 Timeout types
 
 | Timeout            | Purpose                              |
 | ------------------ | ------------------------------------ |
@@ -944,9 +945,9 @@ Timeouts should be selected from observed latency distributions and the user-fac
 
 ---
 
-# 8. Rate Limiting
+### 8. Rate Limiting
 
-## 8.1 Definition
+### 8.1 Definition
 
 Rate limiting controls how frequently a client or tenant can perform an operation.
 
@@ -959,7 +960,7 @@ Examples:
 - 500 embedding requests per minute per provider account.
 - 10 concurrent LLM generations per tenant.
 
-## 8.2 Common algorithms
+### 8.2 Common algorithms
 
 ### A. Fixed Window Counter
 
@@ -1034,7 +1035,7 @@ Requests enter a queue and are processed at a controlled rate.
 
 Useful for smoothing bursty workloads.
 
-## 8.3 Algorithm comparison
+### 8.3 Algorithm comparison
 
 | Algorithm       | Burst handling           | Memory          | Main use                |
 | --------------- | ------------------------ | --------------- | ----------------------- |
@@ -1044,7 +1045,7 @@ Useful for smoothing bursty workloads.
 | Token bucket    | Controlled bursts        | Low             | API/provider protection |
 | Leaky bucket    | Smooth output rate       | Queue-dependent | Traffic shaping         |
 
-## 8.4 Token bucket implementation
+### 8.4 Token bucket implementation
 
 ```python
 import time
@@ -1089,7 +1090,7 @@ This implementation is process-local and is not safe as a shared global rate lim
 
 A distributed implementation can use Redis with an atomic Lua script or another centralized rate-limiting mechanism.
 
-## 8.5 Rate limiting in RAG
+### 8.5 Rate limiting in RAG
 
 Different operations should have separate quotas.
 
@@ -1107,9 +1108,9 @@ A single request counter is insufficient when workloads have different resource 
 
 ---
 
-# 9. Load Shedding
+### 9. Load Shedding
 
-## 9.1 Definition
+### 9.1 Definition
 
 Load shedding deliberately rejects or drops work when the system is overloaded.
 
@@ -1117,7 +1118,7 @@ It protects critical operations from being overwhelmed.
 
 Unlike backpressure, which attempts to regulate work flow, load shedding may reject work immediately.
 
-## 9.2 Architecture
+### 9.2 Architecture
 
 ```text
                  INCOMING REQUESTS
@@ -1142,7 +1143,7 @@ Unlike backpressure, which attempts to regulate work flow, load shedding may rej
                        ACCEPT              REJECT
 ```
 
-## 9.3 RAG load-shedding priorities
+### 9.3 RAG load-shedding priorities
 
 Possible priority levels:
 
@@ -1157,7 +1158,7 @@ Possible priority levels:
 
 Never shed authorization checks merely to improve latency.
 
-## 9.4 Load-shedding mechanisms
+### 9.4 Load-shedding mechanisms
 
 - Reject low-priority requests.
 - Pause background ingestion.
@@ -1168,7 +1169,7 @@ Never shed authorization checks merely to improve latency.
 - Return HTTP 429 or 503 with suitable retry guidance.
 - Preserve health and administrative endpoints.
 
-## 9.5 Graceful degradation vs load shedding
+### 9.5 Graceful degradation vs load shedding
 
 Load shedding rejects work to preserve system stability.
 
@@ -1178,15 +1179,15 @@ They can be combined.
 
 ---
 
-# 10. Graceful Degradation
+### 10. Graceful Degradation
 
-## 10.1 Definition
+### 10.1 Definition
 
 Graceful degradation means maintaining core functionality when optional or non-critical components fail.
 
 A RAG system should avoid turning every dependency failure into a total outage.
 
-## 10.2 Example fallback chain
+### 10.2 Example fallback chain
 
 ```text
               USER QUERY
@@ -1219,7 +1220,7 @@ A RAG system should avoid turning every dependency failure into a total outage.
 
 The fallback chain must preserve correctness and authorization.
 
-## 10.3 RAG fallback strategies
+### 10.3 RAG fallback strategies
 
 | Failure                  | Primary behavior         | Fallback                                               |
 | ------------------------ | ------------------------ | ------------------------------------------------------ |
@@ -1231,7 +1232,7 @@ The fallback chain must preserve correctness and authorization.
 | OCR unavailable          | OCR scanned document     | Queue for later processing                             |
 | Analytics unavailable    | Record metrics           | Buffer or drop non-critical analytics                  |
 
-## 10.4 Important correctness rule
+### 10.4 Important correctness rule
 
 A fallback should not silently reduce trustworthiness.
 
@@ -1245,7 +1246,7 @@ For example:
 
 A safe system may return a clear temporary-unavailability response instead of an unsafe fallback.
 
-## 10.5 Reliability-aware RAG response
+### 10.5 Reliability-aware RAG response
 
 A response can expose degraded operation:
 
@@ -1262,9 +1263,9 @@ This makes reduced capability observable to the client and monitoring system.
 
 ---
 
-# 11. Health Checks
+### 11. Health Checks
 
-## 11.1 Definition
+### 11.1 Definition
 
 Health checks determine whether a service is operating correctly.
 
@@ -1274,7 +1275,7 @@ Common health-check types:
 2. Readiness.
 3. Startup.
 
-## 11.2 Liveness probe
+### 11.2 Liveness probe
 
 Answers:
 
@@ -1300,7 +1301,7 @@ async def liveness():
     }
 ```
 
-## 11.3 Readiness probe
+### 11.3 Readiness probe
 
 Answers:
 
@@ -1331,7 +1332,7 @@ async def readiness():
 
 An external optional dependency should not necessarily make the whole service unready. Readiness should reflect the service's actual traffic contract.
 
-## 11.4 Startup probe
+### 11.4 Startup probe
 
 Answers:
 
@@ -1345,7 +1346,7 @@ Useful for:
 - Loading configuration.
 - Starting background consumers.
 
-## 11.5 Health-check comparison
+### 11.5 Health-check comparison
 
 | Probe     | Question                      | Failure action            |
 | --------- | ----------------------------- | ------------------------- |
@@ -1353,7 +1354,7 @@ Useful for:
 | Readiness | Can instance receive traffic? | Remove from traffic       |
 | Startup   | Has initialization completed? | Delay liveness evaluation |
 
-## 11.6 Kubernetes example
+### 11.6 Kubernetes example
 
 ```yaml
 apiVersion: apps/v1
@@ -1408,15 +1409,15 @@ Production deployments should pin image versions and configure probe thresholds 
 
 ---
 
-# 12. Failure Recovery
+### 12. Failure Recovery
 
-## 12.1 Definition
+### 12.1 Definition
 
 Failure recovery restores a service or workflow after an unexpected failure.
 
 Recovery should preserve data integrity and prevent duplicate side effects.
 
-## 12.2 Recovery strategies
+### 12.2 Recovery strategies
 
 | Strategy             | Purpose                                     |
 | -------------------- | ------------------------------------------- |
@@ -1431,7 +1432,7 @@ Recovery should preserve data integrity and prevent duplicate side effects.
 | Circuit breaker      | Stop calls to unhealthy dependencies        |
 | Graceful degradation | Preserve reduced functionality              |
 
-## 12.3 Worker crash recovery
+### 12.3 Worker crash recovery
 
 Consider a document worker:
 
@@ -1487,7 +1488,7 @@ RETURNING *;
 
 This is a simplified lease claim. A complete implementation should use an attempt counter, fencing token or version, renewal, and conditional completion to prevent an expired worker from committing stale results.
 
-## 12.4 Recovery after database failure
+### 12.4 Recovery after database failure
 
 Possible steps:
 
@@ -1502,7 +1503,7 @@ Possible steps:
 
 Never acknowledge a message if the required durable state was not committed.
 
-## 12.5 Recovery after vector database failure
+### 12.5 Recovery after vector database failure
 
 Possible steps:
 
@@ -1518,9 +1519,9 @@ Possible steps:
 
 ---
 
-# 13. Failure Domains and Cascading Failures
+### 13. Failure Domains and Cascading Failures
 
-## 13.1 Failure domains
+### 13.1 Failure domains
 
 A failure domain is a boundary within which a failure can occur.
 
@@ -1537,7 +1538,7 @@ Examples:
 
 A reliable system avoids placing all critical functionality inside one failure domain.
 
-## 13.2 Cascading failure example
+### 13.2 Cascading failure example
 
 ```text
 Embedding API becomes slow
@@ -1564,7 +1565,7 @@ Application becomes overloaded
 Entire RAG service degrades
 ```
 
-## 13.3 Prevention
+### 13.3 Prevention
 
 - Timeouts.
 - Circuit breakers.
@@ -1579,7 +1580,7 @@ Entire RAG service degrades
 
 ---
 
-# 14. Reliability in Multi-Provider RAG
+### 14. Reliability in Multi-Provider RAG
 
 A RAG platform may use multiple providers:
 
@@ -1642,9 +1643,9 @@ Use provider-specific adapters and validate fallback behavior before production 
 
 ---
 
-# 15. SLO, SLA, and SLI for RAG
+### 15. SLO, SLA, and SLI for RAG
 
-## 15.1 SLI — Service Level Indicator
+### 15.1 SLI — Service Level Indicator
 
 A measurable indicator of service performance.
 
@@ -1657,7 +1658,7 @@ Examples:
 - Embedding provider error rate.
 - Queue age.
 
-## 15.2 SLO — Service Level Objective
+### 15.2 SLO — Service Level Objective
 
 A target for an SLI.
 
@@ -1676,7 +1677,7 @@ Ingestion:
 
 Targets must be measured over defined windows and exclude only explicitly documented cases.
 
-## 15.3 SLA — Service Level Agreement
+### 15.3 SLA — Service Level Agreement
 
 A contractual commitment to customers.
 
@@ -1690,7 +1691,7 @@ It may include:
 
 An internal SLO is not automatically a contractual SLA.
 
-## 15.4 Example RAG SLO table
+### 15.4 Example RAG SLO table
 
 | Service        | SLI                        | Example SLO                       |
 | -------------- | -------------------------- | --------------------------------- |
@@ -1706,9 +1707,9 @@ Security guarantees should not be weakened to meet availability objectives.
 
 ---
 
-# 16. Chaos Engineering
+### 16. Chaos Engineering
 
-## 16.1 Definition
+### 16.1 Definition
 
 Chaos engineering deliberately introduces controlled failures to verify whether the system behaves as expected.
 
@@ -1722,7 +1723,7 @@ It is a disciplined experiment with:
 - A defined blast radius.
 - A rollback procedure.
 
-## 16.2 RAG chaos experiments
+### 16.2 RAG chaos experiments
 
 | Experiment                   | Expected behavior                                    |
 | ---------------------------- | ---------------------------------------------------- |
@@ -1737,7 +1738,7 @@ It is a disciplined experiment with:
 | Fill queue                   | Admission control throttles new work                 |
 | Revoke tenant access         | Cached results do not bypass authorization           |
 
-## 16.3 Experiment example
+### 16.3 Experiment example
 
 **Hypothesis:** If the embedding provider becomes unavailable, retrieval requests will not exhaust the application connection pool.
 
@@ -1757,7 +1758,7 @@ Success criteria should be defined before running the experiment.
 
 ---
 
-# 17. Production Reliability Checklist
+### 17. Production Reliability Checklist
 
 ## Application
 
@@ -1807,7 +1808,7 @@ Success criteria should be defined before running the experiment.
 
 ---
 
-# 18. Advanced Interview Questions
+### 18. Advanced Interview Questions
 
 ### Q1. What is backpressure?
 
@@ -1893,7 +1894,7 @@ Use independently scalable services, durable queues, transactional outbox, idemp
 
 ---
 
-# 19. Practical Assignments
+### 19. Practical Assignments
 
 ## Assignment 1 — Backpressure
 
@@ -1992,7 +1993,7 @@ Record observed failure behavior and verify recovery.
 
 ---
 
-# 20. Final Knowledge Checklist
+### 20. Final Knowledge Checklist
 
 - [ ] Reliability, availability, resilience, and fault tolerance.
 - [ ] MTBF and MTTR.
@@ -2020,7 +2021,7 @@ Record observed failure behavior and verify recovery.
 
 ---
 
-# 21. Official References
+### 21. Official References
 
 ## Reliability and architecture
 
