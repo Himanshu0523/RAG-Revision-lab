@@ -300,14 +300,14 @@ def generate_embedding(text: str):
 
 Conceptually:
 
-```math
+$$
 f: \text{Text} \rightarrow \mathbb{R}^{d}
-```
+$$
 
 Where:
 
-- $`f`$ is the embedding function.
-- $`d`$ is the embedding dimension.
+- $f$ is the embedding function.
+- $d$ is the embedding dimension.
 - The output is a numerical representation of the text.
 
 ### Step 6: Vector storage
@@ -358,17 +358,17 @@ The vector database searches for vectors close to the query vector.
 
 Cosine similarity:
 
-```math
+$$
 \mathrm{cosine}(A,B)=
 \frac{A \cdot B}{\|A\|\|B\|}
-```
+$$
 
 Where:
 
-- $`A`$: Query embedding.
-- $`B`$: Document embedding.
-- $`A \cdot B`$: Dot product.
-- $`\|A\|`$: Vector magnitude.
+- $A$: Query embedding.
+- $B$: Document embedding.
+- $A \cdot B$: Dot product.
+- $\|A\|$: Vector magnitude.
 
 ### Step 4: Retrieve Top-K chunks
 
@@ -820,19 +820,19 @@ RETURN final response
 
 Let:
 
-- $`N`$ = Number of chunks.
-- $`d`$ = Embedding dimension.
-- $`K`$ = Number of retrieved chunks.
+- $N$ = Number of chunks.
+- $d$ = Embedding dimension.
+- $K$ = Number of retrieved chunks.
 
 For exact brute-force vector search, query-time vector comparison is approximately:
 
-```math
+$$
 O(Nd)
-```
+$$
 
-For retrieving and assembling the top $`K`$ chunks, additional work depends on the search implementation and sorting strategy.
+For retrieving and assembling the top $K$ chunks, additional work depends on the search implementation and sorting strategy.
 
-For ANN indexes, search complexity depends on the index structure and its parameters. It should not be assumed to be universally $`O(\log N)`$.
+For ANN indexes, search complexity depends on the index structure and its parameters. It should not be assumed to be universally $O(\log N)$.
 
 Embedding generation and LLM inference often contribute significant latency and cost.
 
