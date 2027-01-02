@@ -971,29 +971,29 @@ Stateful services require appropriate replication, partitioning, and consistency
 
 Estimate request throughput:
 
-```math
+$$
 QPS=\frac{TotalRequests}{TotalSeconds}
-```
+$$
 
 Estimate concurrent requests using Little's Law:
 
-```math
+$$
 L=\lambda W
-```
+$$
 
 Where:
 
-- $`L`$: average number of requests in the system.
-- $`\lambda`$: arrival rate.
-- $`W`$: average time in the system.
+- $L$: average number of requests in the system.
+- $\lambda$: arrival rate.
+- $W$: average time in the system.
 
 Example:
 
 If a service receives 20 requests per second and average response time is 2 seconds:
 
-```math
+$$
 L=20\times2=40
-```
+$$
 
 The system has approximately 40 requests in flight on average under those assumptions.
 
@@ -1211,7 +1211,7 @@ Production access should be audited and restricted.
 
 ### 16.1 Cost categories
 
-```math
+$$
 C_{total} =
 C_{compute}+
 C_{storage}+
@@ -1221,7 +1221,7 @@ C_{embedding}+
 C_{LLM}+
 C_{network}+
 C_{monitoring}
-```
+$$
 
 ### 16.2 Cost-control methods
 

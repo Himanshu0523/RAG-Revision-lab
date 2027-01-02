@@ -477,22 +477,22 @@ If retrieved documents exceed the available token budget, the system must contro
 
 ### Context budget
 
-```math
+$$
 B_{total} =
 B_{system} +
 B_{history} +
 B_{query} +
 B_{context} +
 B_{output}
-```
+$$
 
 Where:
 
-- $`B_{system}`$: System instruction tokens.
-- $`B_{history}`$: Conversation history tokens.
-- $`B_{query}`$: User query tokens.
-- $`B_{context}`$: Retrieved context tokens.
-- $`B_{output}`$: Reserved generation tokens.
+- $B_{system}$: System instruction tokens.
+- $B_{history}$: Conversation history tokens.
+- $B_{query}$: User query tokens.
+- $B_{context}$: Retrieved context tokens.
+- $B_{output}$: Reserved generation tokens.
 
 The context budget must fit within the model's supported context window, including any additional model-specific constraints.
 

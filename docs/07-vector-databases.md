@@ -61,25 +61,25 @@ The common metrics are:
 
 **Cosine similarity**
 
-```math
+$$
 \mathrm{cos}(q,x)=\frac{q\cdot x}{\|q\|_2\|x\|_2}
-```
+$$
 
 It measures angular similarity. It is often used when vector magnitude should not dominate.
 
 **Dot product**
 
-```math
+$$
 q\cdot x=\sum_{i=1}^{d}q_i x_i
-```
+$$
 
 Magnitude affects the score unless vectors are normalized.
 
 **Euclidean distance**
 
-```math
+$$
 d_2(q,x)=\sqrt{\sum_{i=1}^{d}(q_i-x_i)^2}
-```
+$$
 
 Lower distance means closer vectors.
 
@@ -89,9 +89,9 @@ For L2-normalized vectors, cosine similarity and dot product induce the same ran
 
 Exact k-nearest-neighbour search compares the query against every vector. Its work grows roughly with corpus size and vector dimension:
 
-```math
+$$
 O(Nd)
-```
+$$
 
 where (N) is the number of vectors and (d) is the dimension.
 
@@ -172,9 +172,9 @@ A document-level version field helps trace citations and diagnose stale answers.
 
 Approximate raw float32 vector storage:
 
-```math
+$$
 \text{bytes} \approx N\times d\times 4
-```
+$$
 
 For example, one million 1,536-dimensional float32 vectors require about 6.14 GB for vector values alone (before IDs, metadata, replicas, graph/index overhead, WAL, and backups). Float16 or quantized representations change the estimate but may affect accuracy.
 

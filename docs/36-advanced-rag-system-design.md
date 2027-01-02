@@ -601,14 +601,14 @@ Retries can cause duplicate work.
 
 Use deterministic processing identifiers:
 
-```math
+$$
 ProcessingKey =
 Hash(
 DocumentID +
 DocumentVersion +
 PipelineVersion
 )
-```
+$$
 
 Example:
 
@@ -692,20 +692,20 @@ Controls include:
 
 Let:
 
-- $`D`$ = number of documents.
-- $`C`$ = average chunks per document.
-- $`R`$ = embedding throughput in chunks per second.
+- $D$ = number of documents.
+- $C$ = average chunks per document.
+- $R$ = embedding throughput in chunks per second.
 
 Then:
 
-```math
+$$
 TotalChunks = D \times C
-```
+$$
 
-```math
+$$
 EmbeddingTime \approx
 \frac{D \times C}{R}
-```
+$$
 
 Example:
 
@@ -713,15 +713,15 @@ Example:
 - 20 chunks per document.
 - 5,000 chunks per second.
 
-```math
+$$
 TotalChunks = 20,000,000
-```
+$$
 
-```math
+$$
 EmbeddingTime =
 \frac{20,000,000}{5,000}
 = 4,000 \text{ seconds}
-```
+$$
 
 This is an idealized embedding-time estimate. Real completion time is affected by extraction, OCR, API limits, queueing, retries, indexing, and worker availability.
 
@@ -789,9 +789,9 @@ Disadvantages:
 
 Partition using a stable hash.
 
-```math
+$$
 ShardID = Hash(DocumentID) \bmod N
-```
+$$
 
 Advantages:
 
@@ -844,11 +844,11 @@ Trade-offs:
 
 ### 7.5 Distributed top-k retrieval
 
-Suppose there are $`S`$ shards.
+Suppose there are $S$ shards.
 
-Each shard returns its local top $`k`$ candidates.
+Each shard returns its local top $k$ candidates.
 
-The coordinator merges candidates and computes the global top $`k`$.
+The coordinator merges candidates and computes the global top $k$.
 
 ```python
 def merge_top_k(shard_results, k):
@@ -882,7 +882,7 @@ If every query searches every shard, latency depends on the slowest participatin
 
 For parallel requests:
 
-```math
+$$
 T_{query}
 \approx
 T_{routing}
@@ -890,7 +890,7 @@ T_{routing}
 \max(T_1,T_2,\ldots,T_S)
 +
 T_{merge}
-```
+$$
 
 Fan-out increases:
 
@@ -1367,13 +1367,13 @@ HALF-OPEN
 
 ### 12.3 Retry with exponential backoff
 
-```math
+$$
 Delay_n =
 \min(
 Delay_{max},
 Delay_{base} \times 2^n
 )
-```
+$$
 
 Add randomized jitter to reduce synchronized retry bursts.
 
@@ -1464,16 +1464,16 @@ The p99 is substantially higher than the median. This may indicate overloaded de
 
 For a 99.9% availability target:
 
-```math
+$$
 ErrorBudget = 1 - 0.999 = 0.001
-```
+$$
 
 Over a 30-day period:
 
-```math
+$$
 30 \times 24 \times 60 \times 0.001
 = 43.2 \text{ minutes}
-```
+$$
 
 The system can consume approximately 43.2 minutes of downtime within that period, assuming the availability objective is measured continuously and using this simple time-based model.
 
@@ -1585,7 +1585,7 @@ RAG cost comes from multiple components.
 
 A simplified total cost model:
 
-```math
+$$
 C_{total} =
 C_{ingestion}
 +
@@ -1600,11 +1600,11 @@ C_{generation}
 C_{network}
 +
 C_{operations}
-```
+$$
 
 ### 15.3 Per-request cost
 
-```math
+$$
 C_{request} =
 C_{embedding}
 +
@@ -1615,16 +1615,16 @@ C_{reranking}
 C_{LLM}
 +
 C_{other}
-```
+$$
 
 For a model with input and output pricing:
 
-```math
+$$
 C_{LLM} =
 \frac{T_{in}}{10^6}P_{in}
 +
 \frac{T_{out}}{10^6}P_{out}
-```
+$$
 
 ### 15.4 Cost optimization techniques
 
@@ -2318,21 +2318,21 @@ Assume:
 
 Total chunks:
 
-```math
+$$
 50,000,000 \times 15
 = 750,000,000
-```
+$$
 
 Idealized embedding time:
 
-```math
+$$
 \frac{750,000,000}{2,500}
 = 300,000 \text{ seconds}
-```
+$$
 
-```math
+$$
 = 83.33 \text{ hours}
-```
+$$
 
 This is only the embedding stage. Full ingestion will take longer because of extraction, OCR, queueing, retries, indexing, and publication.
 
@@ -2478,15 +2478,15 @@ System design interviews often require approximate sizing.
 
 Let:
 
-- $`N`$ = number of chunks.
-- $`D`$ = embedding dimensions.
-- $`B`$ = bytes per embedding value.
+- $N$ = number of chunks.
+- $D$ = embedding dimensions.
+- $B$ = bytes per embedding value.
 
 Raw vector storage:
 
-```math
+$$
 S = N \times D \times B
-```
+$$
 
 Example:
 
@@ -2494,14 +2494,14 @@ Example:
 - 1,536 dimensions.
 - 4 bytes per float32 value.
 
-```math
+$$
 S =
 100,000,000 \times 1,536 \times 4
-```
+$$
 
-```math
+$$
 S = 614.4 \text{ GB}
-```
+$$
 
 This excludes:
 
@@ -2518,15 +2518,15 @@ Actual provisioned capacity can be substantially higher.
 
 If the platform receives 100 million queries per day:
 
-```math
+$$
 QPS_{average} =
 \frac{100,000,000}{86,400}
-```
+$$
 
-```math
+$$
 QPS_{average}
 \approx 1,157.4
-```
+$$
 
 Peak QPS may be several times the average, depending on traffic patterns.
 
@@ -2534,15 +2534,15 @@ Peak QPS may be several times the average, depending on traffic patterns.
 
 Using Little's Law:
 
-```math
+$$
 L = \lambda W
-```
+$$
 
 Where:
 
-- $`L`$ = average number of requests in the system.
-- $`\lambda`$ = arrival rate.
-- $`W`$ = average time in the system.
+- $L$ = average number of requests in the system.
+- $\lambda$ = arrival rate.
+- $W$ = average time in the system.
 
 If:
 
@@ -2551,9 +2551,9 @@ If:
 
 Then:
 
-```math
+$$
 L = 500 \times 2 = 1,000
-```
+$$
 
 The system must support approximately 1,000 requests in flight on average at that operating point.
 
@@ -2561,14 +2561,14 @@ The system must support approximately 1,000 requests in flight on average at tha
 
 If the system adds 2 million chunks daily and each chunk requires an average of 8 KB of combined vector and metadata storage:
 
-```math
+$$
 DailyGrowth =
 2,000,000 \times 8 \text{ KB}
-```
+$$
 
-```math
+$$
 DailyGrowth \approx 16 \text{ GB}
-```
+$$
 
 This is an illustrative estimate. Real sizing must include index structures, replication, and storage compression.
 

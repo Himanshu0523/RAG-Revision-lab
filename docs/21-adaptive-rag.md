@@ -1424,19 +1424,19 @@ Production requirements:
 
 A useful optimization objective is:
 
-```math
+$$
 \text
 =====
 
 \sum_{s \in S}
 P(s) \times C(s)
-```
+$$
 
 Where:
 
-- $`S`$ = available strategies.
-- $`P(s)`$ = probability that strategy $`s`$ is selected.
-- $`C(s)`$ = execution cost of strategy $`s`$.
+- $S$ = available strategies.
+- $P(s)$ = probability that strategy $s$ is selected.
+- $C(s)$ = execution cost of strategy $s$.
 
 For latency-sensitive systems, also measure expected end-to-end latency and tail latency. Minimizing monetary cost alone can produce a slow system.
 

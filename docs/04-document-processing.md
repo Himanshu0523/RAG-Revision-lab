@@ -845,21 +845,21 @@ def validate_processed_document(
 
 A quality score can combine multiple signals:
 
-```math
+$$
 Q =
 w_1E+
 w_2S+
 w_3M+
 w_4C
-```
+$$
 
 Where:
 
-- $`E`$: Extraction quality.
-- $`S`$: Structure preservation.
-- $`M`$: Metadata completeness.
-- $`C`$: Content completeness.
-- $`w_i`$: Configured weights.
+- $E$: Extraction quality.
+- $S$: Structure preservation.
+- $M$: Metadata completeness.
+- $C$: Content completeness.
+- $w_i$: Configured weights.
 
 This is an application-specific heuristic, not a universal standard.
 

@@ -76,41 +76,41 @@ Similarity search ranks the document vectors and returns the most relevant candi
 
 Let the document embeddings be:
 
-```math
+$$
 D=\{d_1,d_2,\ldots,d_N\}
-```
+$$
 
-Where each document vector has dimension $`k`$:
+Where each document vector has dimension $k$:
 
-```math
+$$
 d_i \in \mathbb{R}^{k}
-```
+$$
 
 Let the query embedding be:
 
-```math
+$$
 q \in \mathbb{R}^{k}
-```
+$$
 
 The similarity search system calculates a score between the query and each document.
 
-```math
+$$
 score(q,d_i)=similarity(q,d_i)
-```
+$$
 
-The system ranks the documents and returns the top $`K`$.
+The system ranks the documents and returns the top $K$.
 
-```math
+$$
 TopK(q)=
 \underset{d_i \in D}{argTopK}\ score(q,d_i)
-```
+$$
 
 For distance-based search, lower values indicate better matches:
 
-```math
+$$
 TopK(q)=
 \underset{d_i \in D}{argTopK}_{smallest}\ distance(q,d_i)
-```
+$$
 
 ### Important terminology
 
@@ -139,18 +139,18 @@ The choice of metric affects retrieval ranking and must be consistent with the e
 
 Cosine similarity measures the angle between two vectors.
 
-```math
+$$
 Cosine(A,B)=
 \frac{A \cdot B}
 {\|A\|_2\|B\|_2}
-```
+$$
 
 Where:
 
-- $`A`$ = First vector.
-- $`B`$ = Second vector.
-- $`A \cdot B`$ = Dot product.
-- $`\|A\|_2`$ = L2 norm.
+- $A$ = First vector.
+- $B$ = Second vector.
+- $A \cdot B$ = Dot product.
+- $\|A\|_2$ = L2 norm.
 
 Interpretation:
 
@@ -186,10 +186,10 @@ def cosine_similarity(a, b):
 
 Dot product measures the alignment and magnitude of two vectors.
 
-```math
+$$
 A \cdot B =
 \sum_{i=1}^{k}A_iB_i
-```
+$$
 
 Python:
 
@@ -202,9 +202,9 @@ def dot_product(a, b):
 
 For L2-normalized vectors:
 
-```math
+$$
 A \cdot B = Cosine(A,B)
-```
+$$
 
 For unnormalized vectors, magnitude influences the score.
 
@@ -212,12 +212,12 @@ For unnormalized vectors, magnitude influences the score.
 
 Euclidean distance measures the straight-line distance between two vectors.
 
-```math
+$$
 D(A,B)=
 \sqrt{
 \sum_{i=1}^{k}(A_i-B_i)^2
 }
-```
+$$
 
 Python:
 
@@ -236,10 +236,10 @@ Lower distance indicates closer vectors.
 
 Manhattan distance calculates the sum of absolute differences.
 
-```math
+$$
 D(A,B)=
 \sum_{i=1}^{k}|A_i-B_i|
-```
+$$
 
 Python:
 
@@ -369,38 +369,38 @@ def exact_similarity_search(
 
 Let:
 
-- $`N`$ = Number of document vectors.
-- $`D`$ = Vector dimension.
+- $N$ = Number of document vectors.
+- $D$ = Vector dimension.
 
 Similarity computation:
 
-```math
+$$
 O(ND)
-```
+$$
 
 Full sorting:
 
-```math
+$$
 O(N\log N)
-```
+$$
 
 Total:
 
-```math
+$$
 O(ND+N\log N)
-```
+$$
 
 If a heap is used to maintain only the best K results, ranking can be reduced to approximately:
 
-```math
+$$
 O(N\log K)
-```
+$$
 
 The vector comparisons still require:
 
-```math
+$$
 O(ND)
-```
+$$
 
 ### Advantages
 
@@ -626,17 +626,17 @@ K-means assigns each vector to the nearest centroid.
 
 Objective:
 
-```math
+$$
 J =
 \sum_{i=1}^{N}
 \|x_i-\mu_{c_i}\|^2
-```
+$$
 
 Where:
 
-- $`x_i`$ = Data vector.
-- $`\mu_{c_i}`$ = Assigned cluster centroid.
-- $`c_i`$ = Cluster assignment.
+- $x_i$ = Data vector.
+- $\mu_{c_i}$ = Assigned cluster centroid.
+- $c_i$ = Cluster assignment.
 
 ### IVF parameters
 
@@ -977,7 +977,7 @@ BM25 is a probabilistic ranking function used in information retrieval.
 
 A common form:
 
-```math
+$$
 BM25(q,D)=
 \sum_{t\in q}
 IDF(t)
@@ -990,33 +990,33 @@ f(t,D)+k_1
 1-b+b\frac{|D|}{avgdl}
 \right)
 }
-```
+$$
 
 Where:
 
-- $`q`$ = Query terms.
-- $`D`$ = Document.
-- $`f(t,D)`$ = Term frequency.
-- $`|D|`$ = Document length.
-- $`avgdl`$ = Average document length.
-- $`k_1,b`$ = Ranking parameters.
-- $`IDF(t)`$ = Inverse document frequency.
+- $q$ = Query terms.
+- $D$ = Document.
+- $f(t,D)$ = Term frequency.
+- $|D|$ = Document length.
+- $avgdl$ = Average document length.
+- $k_1,b$ = Ranking parameters.
+- $IDF(t)$ = Inverse document frequency.
 
 ### Reciprocal Rank Fusion (RRF)
 
 RRF combines rankings from multiple retrieval systems.
 
-```math
+$$
 RRF(d)=
 \sum_{r \in R}
 \frac{1}{k+rank_r(d)}
-```
+$$
 
 Where:
 
-- $`R`$ = Set of ranking systems.
-- $`rank_r(d)`$ = Position of document $`d`$ in ranking $`r`$.
-- $`k`$ = Smoothing constant.
+- $R$ = Set of ranking systems.
+- $rank_r(d)$ = Position of document $d$ in ranking $r$.
+- $k$ = Smoothing constant.
 
 ### Python implementation
 
@@ -1226,60 +1226,60 @@ Search quality must be measured against a labeled evaluation dataset.
 
 Measures how many relevant documents appear in the top K results.
 
-```math
+$$
 Recall@K =
 \frac{
 \text{Relevant documents in top K}
 }{
 \text{All relevant documents}
 }
-```
+$$
 
 ### 15.2 Precision@K
 
-```math
+$$
 Precision@K =
 \frac{
 \text{Relevant documents in top K}
 }{
 K
 }
-```
+$$
 
 ### 15.3 Mean Reciprocal Rank
 
-```math
+$$
 MRR =
 \frac{1}{|Q|}
 \sum_{q \in Q}
 \frac{1}{rank_q}
-```
+$$
 
 ### 15.4 nDCG@K
 
 Evaluates ranking quality using graded relevance.
 
-```math
+$$
 DCG@K =
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}{\log_2(i+1)}
-```
+$$
 
-```math
+$$
 nDCG@K =
 \frac{DCG@K}{IDCG@K}
-```
+$$
 
 ### 15.5 ANN Recall
 
 ANN recall compares approximate search results with exact nearest-neighbor results.
 
-```math
+$$
 ANN\ Recall@K =
 \frac{
 |ANN_K(q)\cap Exact_K(q)|
 }{K}
-```
+$$
 
 This measures how closely the ANN index reproduces exact neighbors. It is different from relevance Recall@K, which uses human-labeled relevant documents.
 
@@ -1686,9 +1686,9 @@ ColBERT is a well-known late-interaction retrieval architecture.
 
 Some retrieval models optimize inner-product similarity rather than cosine similarity.
 
-```math
+$$
 MIPS(q,d)=q\cdot d
-```
+$$
 
 This matters because vector magnitude can carry information.
 

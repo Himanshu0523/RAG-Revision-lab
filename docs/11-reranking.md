@@ -255,24 +255,24 @@ A bi-encoder independently encodes the query and document into vector representa
 
 Mathematically:
 
-```math
+$$
 q=f_\theta(Q)
-```
+$$
 
-```math
+$$
 d=f_\theta(D)
-```
+$$
 
-```math
+$$
 Score(Q,D)=sim(q,d)
-```
+$$
 
 Where:
 
-- $`Q`$ = query.
-- $`D`$ = document.
-- $`f_\theta`$ = encoder.
-- $`sim`$ = similarity function.
+- $Q$ = query.
+- $D$ = document.
+- $f_\theta$ = encoder.
+- $sim$ = similarity function.
 
 ### 7.2 Advantages
 
@@ -328,16 +328,16 @@ The cross-encoder jointly models interactions between query and document tokens.
 
 ### 8.2 Mathematical representation
 
-```math
+$$
 Score(Q,D)=g_\phi([Q;D])
-```
+$$
 
 Where:
 
-- $`Q`$ = query.
-- $`D`$ = candidate document.
-- $`g_\phi`$ = cross-encoder model.
-- $`[Q;D]`$ = combined input representation.
+- $Q$ = query.
+- $D$ = candidate document.
+- $g_\phi$ = cross-encoder model.
+- $[Q;D]$ = combined input representation.
 
 The output is a relevance score.
 
@@ -555,9 +555,9 @@ Reranking quality depends on the candidate set.
 
 Suppose the knowledge base contains:
 
-```math
+$$
 N=1,000,000
-```
+$$
 
 documents.
 
@@ -656,14 +656,14 @@ This approach attempts to combine:
 
 A central ColBERT scoring operation is MaxSim.
 
-For query token embeddings $`q_i`$ and document token embeddings $`d_j`$:
+For query token embeddings $q_i$ and document token embeddings $d_j$:
 
-```math
+$$
 Score(Q,D)=
 \sum_{i=1}^{|Q|}
 \max_{j\in D}
 sim(q_i,d_j)
-```
+$$
 
 Interpretation:
 
@@ -797,17 +797,17 @@ A ranking model learns how these signals relate to relevance labels.
 
 ### 14.2 Basic scoring model
 
-```math
+$$
 Score(q,d)=
 w_1x_1+
 w_2x_2+
 w_3x_3+\cdots+w_nx_n
-```
+$$
 
 Where:
 
-- $`x_i`$ = ranking feature.
-- $`w_i`$ = learned feature weight.
+- $x_i$ = ranking feature.
+- $w_i$ = learned feature weight.
 
 This linear equation illustrates feature-based ranking. Production LTR can use more sophisticated models and objectives.
 
@@ -917,14 +917,14 @@ A diversity-aware selection stage can follow reranking.
 
 One option is MMR:
 
-```math
+$$
 MMR(d)=
 \lambda Rel(q,d)
 ----------------
 
 (1-\lambda)
 \max_{d'\in S}Sim(d,d')
-```
+$$
 
 Possible architecture:
 
@@ -1044,12 +1044,12 @@ Possible relevance grades:
 
 Mean Reciprocal Rank measures the rank of the first relevant result.
 
-```math
+$$
 MRR=
 \frac{1}{N}
 \sum_{i=1}^{N}
 \frac{1}{rank_i}
-```
+$$
 
 Higher MRR indicates that relevant results tend to appear earlier.
 
@@ -1057,25 +1057,25 @@ Higher MRR indicates that relevant results tend to appear earlier.
 
 Normalized Discounted Cumulative Gain evaluates ranking quality using graded relevance.
 
-```math
+$$
 DCG@K=
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}{\log_2(i+1)}
-```
+$$
 
-```math
+$$
 nDCG@K=
 \frac{DCG@K}{IDCG@K}
-```
+$$
 
 Higher nDCG indicates better ordering relative to an ideal ranking.
 
 ### 18.4 Precision@K
 
-```math
+$$
 Precision@K=
 \frac{RelevantRetrieved@K}{K}
-```
+$$
 
 Measures how many returned documents are relevant.
 
@@ -1083,11 +1083,11 @@ Measures how many returned documents are relevant.
 
 Before evaluating reranking, calculate whether the initial retrieval stage found the relevant documents at all.
 
-```math
+$$
 CandidateRecall@K=
 \frac{RelevantDocumentsInCandidateSet}
 {TotalRelevantDocuments}
-```
+$$
 
 If candidate recall is poor, reranker evaluation alone can be misleading.
 

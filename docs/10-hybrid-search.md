@@ -199,32 +199,32 @@ Hybrid search uses their different strengths to improve candidate coverage and r
 
 ## 4. Mathematical Foundation
 
-A hybrid search system receives a query $`q`$ and a document $`d`$.
+A hybrid search system receives a query $q$ and a document $d$.
 
 It calculates separate scores:
 
-```math
+$$
 S_d(q,d)=DenseSimilarity(q,d)
-```
+$$
 
-```math
+$$
 S_s(q,d)=SparseSimilarity(q,d)
-```
+$$
 
 A fusion algorithm combines these scores or their rankings.
 
 The general form is:
 
-```math
+$$
 S_h(q,d)=F(S_d(q,d),S_s(q,d))
-```
+$$
 
 Where:
 
-- $`S_h`$ = hybrid score.
-- $`S_d`$ = dense retrieval score.
-- $`S_s`$ = sparse retrieval score.
-- $`F`$ = fusion function.
+- $S_h$ = hybrid score.
+- $S_d$ = dense retrieval score.
+- $S_s$ = sparse retrieval score.
+- $F$ = fusion function.
 
 Common fusion approaches:
 
@@ -260,24 +260,24 @@ RRF avoids this problem by using ranks.
 
 ### 5.2 Formula
 
-```math
+$$
 RRF(d)=
 \sum_{r\in R}
 \frac{1}{k+rank_r(d)}
-```
+$$
 
 Where:
 
-- $`d`$ = candidate document.
-- $`R`$ = collection of ranked result lists.
-- $`rank_r(d)`$ = position of document $`d`$ in ranking $`r`$.
-- $`k`$ = rank constant.
+- $d$ = candidate document.
+- $R$ = collection of ranked result lists.
+- $rank_r(d)$ = position of document $d$ in ranking $r$.
+- $k$ = rank constant.
 
 A commonly used value is:
 
-```math
+$$
 k=60
-```
+$$
 
 This is a conventional starting value, not a universally optimal setting.
 
@@ -301,25 +301,25 @@ Sparse results:
 |    3 | E        |
 |    4 | F        |
 
-With $`k=60`$:
+With $k=60$:
 
 Document A:
 
-```math
+$$
 RRF(A)=\frac{1}{61}+\frac{1}{62}
-```
+$$
 
 Document E:
 
-```math
+$$
 RRF(E)=\frac{1}{64}+\frac{1}{63}
-```
+$$
 
 Document B:
 
-```math
+$$
 RRF(B)=\frac{1}{61}
-```
+$$
 
 The fused ranking is:
 
@@ -406,18 +406,18 @@ Weighted fusion combines the numerical scores from different retrieval methods.
 
 Formula:
 
-```math
+$$
 S_h(q,d)=
 \alpha S_d(q,d)
 +
 (1-\alpha)S_s(q,d)
-```
+$$
 
 Where:
 
-- $`S_d`$ = dense score.
-- $`S_s`$ = sparse score.
-- $`\alpha`$ = dense retrieval weight.
+- $S_d$ = dense score.
+- $S_s$ = sparse score.
+- $\alpha$ = dense retrieval weight.
 
 Example:
 
@@ -440,25 +440,25 @@ Suppose:
 | B        |        0.78 |         0.90 |
 | C        |        0.86 |         0.40 |
 
-With $`\alpha=0.7`$:
+With $\alpha=0.7$:
 
 Document A:
 
-```math
+$$
 S_h(A)=0.7(0.92)+0.3(0.65)=0.839
-```
+$$
 
 Document B:
 
-```math
+$$
 S_h(B)=0.7(0.78)+0.3(0.90)=0.816
-```
+$$
 
 Document C:
 
-```math
+$$
 S_h(C)=0.7(0.86)+0.3(0.40)=0.722
-```
+$$
 
 Ranking:
 
@@ -492,30 +492,30 @@ Normalization is often necessary.
 
 #### Min-max normalization
 
-```math
+$$
 S_{norm}=
 \frac{S-S_{min}}{S_{max}-S_{min}}
-```
+$$
 
-This maps scores to the interval $`[0,1]`$.
+This maps scores to the interval $[0,1]$.
 
 If:
 
-```math
+$$
 S_{min}=10,\quad S_{max}=20
-```
+$$
 
 And:
 
-```math
+$$
 S=15
-```
+$$
 
 Then:
 
-```math
+$$
 S_{norm}=\frac{15-10}{20-10}=0.5
-```
+$$
 
 #### Python implementation
 
@@ -1226,53 +1226,53 @@ For every query:
 
 #### Recall@K
 
-```math
+$$
 Recall@K=
 \frac{
 RelevantRetrieved@K
 }{
 TotalRelevant
 }
-```
+$$
 
 Measures whether the system finds relevant evidence.
 
 #### Precision@K
 
-```math
+$$
 Precision@K=
 \frac{
 RelevantRetrieved@K
 }{
 K
 }
-```
+$$
 
 Measures the proportion of returned results that are relevant.
 
 #### MRR
 
-```math
+$$
 MRR=
 \frac{1}{N}
 \sum_{i=1}^{N}
 \frac{1}{rank_i}
-```
+$$
 
 Measures the ranking position of the first relevant result.
 
 #### nDCG
 
-```math
+$$
 DCG@K=
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}{\log_2(i+1)}
-```
+$$
 
-```math
+$$
 nDCG@K=
 \frac{DCG@K}{IDCG@K}
-```
+$$
 
 Measures ranking quality using graded relevance.
 
