@@ -479,14 +479,13 @@ Cache invalidation is essential when changing models, dimensions, normalization,
 For cosine similarity:
 
 ```math
-cos(A,B)=
-\frac{A\cdot B}{||A||||B||}
+\operatorname{cos}(A,B)=\frac{A\cdot B}{\|A\|_2\|B\|_2}
 ```
 
 For normalized vectors:
 
 ```math
-||A||=||B||=1
+\|A\|_2=\|B\|_2=1
 ```
 
 Therefore:
