@@ -85,19 +85,19 @@ These methods are not necessarily replacements for one another. They can form co
 
 A bi-encoder independently encodes a query and document into fixed-dimensional vectors.
 
-```math
+$$
 q=f_q(Q)
-```
+$$
 
-```math
+$$
 d=f_d(D)
-```
+$$
 
 Similarity is calculated using a metric such as dot product or cosine similarity.
 
-```math
+$$
 S(Q,D)=q^\top d
-```
+$$
 
 **Architecture**
 
@@ -143,21 +143,21 @@ Multi-vector retrieval represents one document using multiple vectors.
 
 Instead of:
 
-```math
+$$
 D \rightarrow d
-```
+$$
 
 It produces:
 
-```math
+$$
 D \rightarrow \{d_1,d_2,\ldots,d_m\}
-```
+$$
 
 Likewise, a query may have multiple token-level representations:
 
-```math
+$$
 Q \rightarrow \{q_1,q_2,\ldots,q_n\}
-```
+$$
 
 A scoring function compares these representations to estimate relevance.
 
@@ -317,21 +317,21 @@ For every query token, find the maximum similarity with any document token.
 
 Then sum the maximum similarities.
 
-```math
+$$
 Score(Q,D)=
 \sum_{i=1}^{n}
 \max_{j=1}^{m}
 q_i^\top d_j
-```
+$$
 
 Where:
 
-- $`Q`$ = query token vectors.
-- $`D`$ = document token vectors.
-- $`n`$ = number of query vectors.
-- $`m`$ = number of document vectors.
-- $`q_i`$ = query token vector.
-- $`d_j`$ = document token vector.
+- $Q$ = query token vectors.
+- $D$ = document token vectors.
+- $n$ = number of query vectors.
+- $m$ = number of document vectors.
+- $q_i$ = query token vector.
+- $d_j$ = document token vector.
 
 ### 4.2 Step-by-step example
 
@@ -339,28 +339,28 @@ Assume there are three query tokens and four document tokens.
 
 Similarity matrix:
 
-```math
+$$
 M=
 \begin{bmatrix}
 0.90 & 0.30 & 0.20 & 0.40\\
 0.25 & 0.85 & 0.35 & 0.45\\
 0.15 & 0.30 & 0.95 & 0.50
 \end{bmatrix}
-```
+$$
 
 For each query token:
 
 | Query token | Similarities           | Maximum |
 | ----------- | ---------------------- | ------: |
-| $`q_1`$     | 0.90, 0.30, 0.20, 0.40 |    0.90 |
-| $`q_2`$     | 0.25, 0.85, 0.35, 0.45 |    0.85 |
-| $`q_3`$     | 0.15, 0.30, 0.95, 0.50 |    0.95 |
+| $q_1$     | 0.90, 0.30, 0.20, 0.40 |    0.90 |
+| $q_2$     | 0.25, 0.85, 0.35, 0.45 |    0.85 |
+| $q_3$     | 0.15, 0.30, 0.95, 0.50 |    0.95 |
 
 Final score:
 
-```math
+$$
 0.90+0.85+0.95=2.70
-```
+$$
 
 <badge color="success">MaxSim score: 2.70</badge>
 
@@ -402,21 +402,21 @@ def maxsim(
 
 Let:
 
-- $`n`$ = query token count.
-- $`m`$ = document token count.
-- $`d`$ = vector dimension.
+- $n$ = query token count.
+- $m$ = document token count.
+- $d$ = vector dimension.
 
 Computing the full similarity matrix requires approximately:
 
-```math
+$$
 O(nmd)
-```
+$$
 
 The similarity matrix requires:
 
-```math
+$$
 O(nm)
-```
+$$
 
 temporary storage if computed in full.
 
@@ -512,9 +512,9 @@ It is especially useful for technical passages where a query may depend on sever
 
 Each document contains multiple token vectors.
 
-```math
+$$
 D_i=\{d_{i1},d_{i2},\ldots,d_{im}\}
-```
+$$
 
 Suitable for late-interaction retrieval.
 
@@ -603,13 +603,13 @@ Do not create multiple vectors without a retrieval hypothesis and an evaluation 
 
 Exact search calculates similarity against every vector.
 
-For query vector $`q`$ and collection $`D`$:
+For query vector $q$ and collection $D$:
 
-```math
+$$
 TopK(q,D)=
 \mathrm{argTopK}_{d\in D}
 sim(q,d)
-```
+$$
 
 Advantages:
 
@@ -732,10 +732,10 @@ For a representative query set:
 6. Measure latency and throughput.
 7. Repeat across index configurations.
 
-```math
+$$
 ANNRecall@K =
 \frac{|ANNTopK \cap ExactTopK|}{K}
-```
+$$
 
 This measures agreement with exact nearest-neighbor results, not semantic relevance by itself.
 
@@ -771,9 +771,9 @@ Assume a labeled evaluation dataset contains 1,000 queries.
 
 The ANN approximation gap relative to exact dense search is:
 
-```math
+$$
 0.91-0.87=0.04
-```
+$$
 
 The hybrid and reranking results show that a better retrieval architecture can improve semantic recall beyond the dense baseline.
 
@@ -848,11 +848,11 @@ The reranking stage should optimize precision.
 
 ### 9.3 Recall@K
 
-```math
+$$
 Recall@K =
 \frac{\text{Relevant documents in top K}}
 {\text{Total relevant documents}}
-```
+$$
 
 Increasing K may increase recall but can also increase:
 
@@ -864,19 +864,19 @@ Increasing K may increase recall but can also increase:
 
 Measure:
 
-```math
+$$
 T_{total} =
 T_{embedding}+
 T_{retrieval}+
 T_{reranking}+
 T_{context}
-```
+$$
 
 For end-to-end response latency, also include:
 
-```math
+$$
 T_{generation}
-```
+$$
 
 Measure percentiles rather than only averages:
 
@@ -956,11 +956,11 @@ A common architecture:
 
 Candidate recall measures whether relevant evidence enters the candidate pool before reranking.
 
-```math
+$$
 CandidateRecall@K =
 \frac{\text{Relevant candidates retrieved}}
 {\text{All relevant candidates}}
-```
+$$
 
 A reranker cannot recover a relevant document that was never retrieved.
 
@@ -1423,9 +1423,9 @@ def maxsim_memory_efficient(
     return total_score
 ```
 
-This reduces temporary similarity-matrix storage from $`O(nm)`$ to $`O(m)`$, excluding the input vectors.
+This reduces temporary similarity-matrix storage from $O(nm)$ to $O(m)$, excluding the input vectors.
 
-The arithmetic complexity remains $`O(nmd)`$.
+The arithmetic complexity remains $O(nmd)$.
 
 ---
 
