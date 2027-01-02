@@ -264,17 +264,17 @@ D1, D3, D5
 
 Precision measures the proportion of retrieved documents that are relevant.
 
-```math
+$$
 Precision =
 \frac{\text{Relevant Retrieved Documents}}
 {\text{Total Retrieved Documents}}
-```
+$$
 
 Example:
 
-```math
+$$
 Precision@5 = \frac{3}{5} = 0.60
-```
+$$
 
 Interpretation:
 
@@ -290,17 +290,17 @@ Interpretation:
 
 Recall measures the proportion of all relevant documents that were retrieved.
 
-```math
+$$
 Recall =
 \frac{\text{Relevant Retrieved Documents}}
 {\text{Total Relevant Documents}}
-```
+$$
 
 Example:
 
-```math
+$$
 Recall@5 = \frac{3}{3} = 1.0
-```
+$$
 
 Interpretation:
 
@@ -316,10 +316,10 @@ The system retrieved every known relevant document.
 
 Precision@K measures the proportion of relevant results within the first K retrieved documents.
 
-```math
+$$
 Precision@K =
 \frac{\text{Relevant Documents in Top K}}{K}
-```
+$$
 
 Example:
 
@@ -335,19 +335,19 @@ Relevant:
 D1, D3, D5
 ```
 
-```math
+$$
 P@5 = \frac{3}{5} = 0.60
-```
+$$
 
 ### 4.4 Recall@K
 
 Recall@K measures how many known relevant documents appear within the first K results.
 
-```math
+$$
 Recall@K =
 \frac{|Relevant \cap Retrieved_K|}
 {|Relevant|}
-```
+$$
 
 For RAG, Recall@K is important because missing a necessary document can make answer generation impossible.
 
@@ -355,44 +355,44 @@ For RAG, Recall@K is important because missing a necessary document can make ans
 
 F1 combines precision and recall using their harmonic mean.
 
-```math
+$$
 F1 =
 2 \times
 \frac{Precision \times Recall}
 {Precision + Recall}
-```
+$$
 
 Example:
 
-```math
+$$
 Precision = 0.60
-```
+$$
 
-```math
+$$
 Recall = 1.0
-```
+$$
 
-```math
+$$
 F1 = 2 \times \frac{0.60 \times 1.0}{1.60}
-```
+$$
 
-```math
+$$
 F1 = 0.75
-```
+$$
 
 ### 4.6 Mean Reciprocal Rank (MRR)
 
 MRR measures how highly the first relevant document appears in ranked results.
 
-```math
+$$
 RR_i = \frac{1}{rank_i}
-```
+$$
 
-```math
+$$
 MRR =
 \frac{1}{N}
 \sum_{i=1}^{N} RR_i
-```
+$$
 
 Example:
 
@@ -402,14 +402,14 @@ Example:
 | Q2    |                   2 |             0.5 |
 | Q3    |                   4 |            0.25 |
 
-```math
+$$
 MRR =
 \frac{1 + 0.5 + 0.25}{3}
-```
+$$
 
-```math
+$$
 MRR \approx 0.5833
-```
+$$
 
 Higher MRR means relevant results tend to appear earlier.
 
@@ -428,26 +428,26 @@ A typical relevance scale:
 
 Discounted Cumulative Gain:
 
-```math
+$$
 DCG@K =
 \sum_{i=1}^{K}
 \frac{2^{rel_i}-1}
 {\log_2(i+1)}
-```
+$$
 
 Ideal DCG:
 
-```math
+$$
 IDCG@K =
 \text{DCG of ideal ranking}
-```
+$$
 
 Normalized DCG:
 
-```math
+$$
 NDCG@K =
 \frac{DCG@K}{IDCG@K}
-```
+$$
 
 NDCG is useful when retrieving a partially relevant document is not equivalent to retrieving a highly relevant one.
 
@@ -455,11 +455,11 @@ NDCG is useful when retrieving a partially relevant document is not equivalent t
 
 Hit Rate measures whether at least one relevant document appears in the top K results.
 
-```math
+$$
 HitRate@K =
 \frac{\text{Queries with at least one relevant result}}
 {\text{Total Queries}}
-```
+$$
 
 This is useful for basic retrieval coverage analysis, but it does not measure how many relevant documents were retrieved or how well they were ranked.
 
@@ -562,11 +562,11 @@ The second claim is unsupported by the retrieved context.
 
 A simplified conceptual measure is:
 
-```math
+$$
 Faithfulness =
 \frac{\text{Supported Claims}}
 {\text{Total Claims}}
-```
+$$
 
 This is a conceptual ratio. Actual implementations need a consistent claim-extraction and evidence-verification procedure.
 
@@ -647,11 +647,11 @@ Context precision measures how much of the retrieved context is relevant to the 
 
 A simplified formulation:
 
-```math
+$$
 ContextPrecision =
 \frac{\text{Relevant Context Units}}
 {\text{Retrieved Context Units}}
-```
+$$
 
 This is a conceptual ratio. Some evaluation frameworks use rank-aware formulations.
 
@@ -659,11 +659,11 @@ This is a conceptual ratio. Some evaluation frameworks use rank-aware formulatio
 
 Context recall measures whether the retrieved context contains the information needed to answer the question.
 
-```math
+$$
 ContextRecall =
 \frac{\text{Required Evidence Retrieved}}
 {\text{Total Required Evidence}}
-```
+$$
 
 ### 6.3 Context relevance
 
@@ -1061,16 +1061,16 @@ When multiple human evaluators label the same responses, measure their agreement
 
 Cohen's Kappa:
 
-```math
+$$
 \kappa =
 \frac{p_o-p_e}
 {1-p_e}
-```
+$$
 
 Where:
 
-- $`p_o`$ = observed agreement.
-- $`p_e`$ = expected agreement by chance.
+- $p_o$ = observed agreement.
+- $p_e$ = expected agreement by chance.
 
 For more than two annotators or other data types, alternatives such as Fleiss' Kappa or Krippendorff's Alpha may be appropriate.
 
