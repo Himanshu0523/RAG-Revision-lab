@@ -463,7 +463,472 @@ Where:
 | $`Q`$      | Query                                   |
 | $`t`$      | Query term                              |
 | $`f(t,D)`$ | Frequency of term in document           |
-| \(         | D                                       |
+| # 09 — Retrieval Methods in RAG
+
+> **File:** `docs/09-retrieval-methods.md`
+> **Level:** Intermediate → Advanced → Production
+> **Prerequisites:** RAG fundamentals, document processing, chunking strategies, embedding models, vector databases, similarity search.
+
+---
+
+## 1. Learning Objectives
+
+By the end of this chapter, you should understand:
+
+- What retrieval means in a RAG pipeline.
+- How retrieval differs from similarity search.
+- Different retrieval methods and their trade-offs.
+- Dense, sparse, lexical, and metadata-based retrieval.
+- Top-K retrieval and similarity thresholding.
+- Maximum Marginal Relevance (MMR).
+- Parent-child and hierarchical retrieval.
+- Multi-stage and multi-vector retrieval.
+- Query-to-document retrieval and document-to-document retrieval.
+- How to combine retrieval strategies.
+- How to implement retrieval using Python and vector databases.
+- How to evaluate, optimize, and monitor retrieval quality.
+
+---
+
+## 2. What Is Retrieval?
+
+Retrieval is the process of finding relevant information from a knowledge base in response to a user query.
+
+In a RAG system, the language model does not need to generate an answer entirely from its internal knowledge. Instead, the system retrieves relevant evidence and supplies it to the LLM as context.
+
+#### Basic workflow
+
+```text
+User Query
+    |
+    v
+Query Processing
+    |
+    v
+Retrieval Strategy
+    |
+    v
+Knowledge Base Search
+    |
+    v
+Candidate Documents
+    |
+    v
+Candidate Selection
+    |
+    v
+Retrieved Context
+    |
+    v
+LLM Generation
+    |
+    v
+Final Answer
+```
+
+#### Example
+
+User query:
+
+"What happens when a JWT access token expires?"
+
+Knowledge base:
+
+- Document A: JWT authentication architecture.
+- Document B: Access-token expiration and refresh-token rotation.
+- Document C: Password hashing with bcrypt.
+- Document D: Database connection pooling.
+
+The retrieval system should prioritize Document B and possibly Document A.
+
+Documents C and D are unrelated, even though they may contain technical terminology.
+
+The objective is not simply to retrieve documents with similar words. It is to retrieve the most useful evidence for answering the query.
+
+---
+
+## 3. Retrieval vs Similarity Search
+
+These concepts are related but not identical.
+
+| Aspect         | Similarity Search                       | Retrieval                                 |
+| -------------- | --------------------------------------- | ----------------------------------------- |
+| Main purpose   | Find similar vectors                    | Find useful evidence                      |
+| Input          | Query vector                            | User query and retrieval configuration    |
+| Output         | Similar vectors or records              | Selected documents or passages            |
+| Core operation | Distance or similarity calculation      | Search, filtering, selection, and ranking |
+| Methods        | Cosine, dot product, Euclidean distance | Dense, sparse, hybrid, MMR, hierarchical  |
+| Context        | Mathematical search operation           | Complete information-access process       |
+| Objective      | Similarity                              | Relevance and usefulness                  |
+
+Similarity search can be one component of a retrieval pipeline.
+
+A production retrieval system may combine:
+
+1. Query preprocessing.
+2. Query embedding.
+3. Dense retrieval.
+4. Sparse retrieval.
+5. Metadata filtering.
+6. Candidate fusion.
+7. Diversity selection.
+8. Reranking.
+9. Context assembly.
+
+**Important:** Similarity search is not equivalent to complete retrieval.
+
+---
+
+## 4. Main Categories of Retrieval Methods
+
+The major retrieval categories are:
+
+| Method                 | Search principle                           | Best suited for                             |
+| ---------------------- | ------------------------------------------ | ------------------------------------------- |
+| Dense retrieval        | Semantic vector similarity                 | Conceptual and natural-language questions   |
+| Sparse retrieval       | Sparse term vectors                        | Vocabulary and keyword matching             |
+| Lexical retrieval      | Exact or statistical term matching         | Names, identifiers, technical terms         |
+| Metadata retrieval     | Structured attribute filtering             | Access control, categories, dates           |
+| Hybrid retrieval       | Combination of dense and sparse search     | General-purpose production RAG              |
+| MMR retrieval          | Relevance plus diversity                   | Reducing redundant context                  |
+| Parent-child retrieval | Small chunks linked to larger sections     | Precise matching with broader context       |
+| Hierarchical retrieval | Search across multiple levels              | Large document collections                  |
+| Multi-stage retrieval  | Candidate generation followed by selection | High-quality production search              |
+| Multi-vector retrieval | Multiple representations per document      | Complex documents and multi-faceted content |
+
+These methods can be combined. They are not mutually exclusive.
+
+---
+
+## 5. Dense Retrieval
+
+### 5.1 Definition
+
+Dense retrieval uses embedding models to represent queries and documents as dense numerical vectors.
+
+The query vector is compared with document vectors to find semantically related content.
+
+Example:
+
+Query:
+
+"How can I renew an expired login session?"
+
+Relevant document:
+
+"Refresh-token rotation allows clients to obtain new access tokens without requiring users to authenticate again."
+
+The wording is different, but the meaning is related.
+
+Dense retrieval can identify this relationship through embedding similarity.
+
+### 5.2 Architecture
+
+```text
+                  User Query
+                      |
+                      v
+                Embedding Model
+                      |
+                      v
+                 Query Vector
+                      |
+                      v
+              Vector Database
+                      |
+             Similarity Search
+                      |
+                      v
+              Ranked Candidates
+                      |
+                      v
+               Retrieved Text
+```
+
+### 5.3 Mathematical foundation
+
+Let:
+
+- $`q`$ = query embedding.
+- $`d_i`$ = embedding of document $`i`$.
+- $`s(q,d_i)`$ = similarity score.
+
+For cosine similarity:
+
+```math
+s(q,d_i)=
+\frac{q \cdot d_i}
+{\|q\|\|d_i\|}
+```
+
+The system ranks documents according to their similarity scores.
+
+For normalized vectors:
+
+```math
+\|q\|=\|d_i\|=1
+```
+
+Therefore:
+
+```math
+s(q,d_i)=q\cdot d_i
+```
+
+### 5.4 Advantages
+
+- Understands semantic relationships.
+- Handles synonyms and paraphrasing.
+- Useful for natural-language questions.
+- Can retrieve relevant information without exact keyword overlap.
+- Works well with large knowledge bases and ANN indexes.
+
+### 5.5 Limitations
+
+- May miss exact identifiers.
+- Can retrieve conceptually related but incorrect content.
+- Depends on embedding-model quality.
+- Domain-specific terminology may require specialized embeddings.
+- Poor chunking can reduce retrieval quality.
+- Similarity does not guarantee factual relevance.
+
+### 5.6 Python implementation
+
+```python
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+model = SentenceTransformer("BAAI/bge-small-en-v1.5")
+
+documents = [
+    "JWT access tokens expire after a configured duration.",
+    "Refresh token rotation generates a new access token.",
+    "bcrypt is used for password hashing."
+]
+
+document_embeddings = model.encode(
+    documents,
+    normalize_embeddings=True
+)
+
+def dense_retrieve(query: str, top_k: int = 3):
+    query_embedding = model.encode(
+        query,
+        normalize_embeddings=True
+    )
+
+    scores = document_embeddings @ query_embedding
+
+    ranked_indices = np.argsort(scores)[::-1][:top_k]
+
+    return [
+        {
+            "document": documents[index],
+            "score": float(scores[index])
+        }
+        for index in ranked_indices
+    ]
+
+results = dense_retrieve(
+    "How can I renew an expired access token?"
+)
+
+for result in results:
+    print(result)
+```
+
+**Production consideration:** Persist embeddings in a vector database rather than recomputing document embeddings for every request.
+
+---
+
+## 6. Sparse Retrieval
+
+### 6.1 Definition
+
+Sparse retrieval represents documents and queries using sparse term-weight vectors.
+
+Unlike dense embeddings, sparse representations primarily capture the importance of individual terms.
+
+A document may have thousands of possible vocabulary dimensions, but only a small number of dimensions are nonzero.
+
+Example vocabulary:
+
+```text
+["JWT", "token", "database", "refresh", "password"]
+```
+
+Document:
+
+"JWT refresh token rotation"
+
+Sparse representation:
+
+```text
+JWT       -> non-zero
+token     -> non-zero
+database  -> zero
+refresh   -> non-zero
+password  -> zero
+```
+
+### 6.2 TF-IDF
+
+TF-IDF stands for Term Frequency–Inverse Document Frequency.
+
+It assigns importance to terms based on:
+
+- How frequently a term appears in a document.
+- How rare the term is across the collection.
+
+#### Term Frequency
+
+```math
+TF(t,d)=\frac{f_{t,d}}{\sum_{t'}f_{t',d}}
+```
+
+Where:
+
+- $`f_{t,d}`$ = frequency of term $`t`$ in document $`d`$.
+
+#### Inverse Document Frequency
+
+A common smoothed IDF definition is:
+
+```math
+IDF(t)=\log\left(\frac{N+1}{DF(t)+1}\right)+1
+```
+
+Where:
+
+- $`N`$ = total number of documents.
+- $`DF(t)`$ = number of documents containing term $`t`$.
+
+#### TF-IDF
+
+```math
+TFIDF(t,d)=TF(t,d)\times IDF(t)
+```
+
+Rare and informative terms receive greater weight than common terms.
+
+### 6.3 Example
+
+Consider three documents:
+
+```text
+D1: JWT authentication and refresh tokens
+D2: JWT access token expiration
+D3: Database indexing and query optimization
+```
+
+For the query:
+
+```text
+JWT token expiration
+```
+
+TF-IDF retrieval gives importance to the matching query terms.
+
+Documents D1 and D2 should rank above D3.
+
+### 6.4 Python implementation
+
+```python
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+documents = [
+    "JWT authentication and refresh tokens",
+    "JWT access token expiration",
+    "Database indexing and query optimization"
+]
+
+vectorizer = TfidfVectorizer(
+    lowercase=True,
+    ngram_range=(1, 2),
+    sublinear_tf=True
+)
+
+document_matrix = vectorizer.fit_transform(documents)
+
+def sparse_retrieve(query: str, top_k: int = 3):
+    query_vector = vectorizer.transform([query])
+
+    scores = cosine_similarity(
+        query_vector,
+        document_matrix
+    ).flatten()
+
+    indices = scores.argsort()[::-1][:top_k]
+
+    return [
+        {
+            "document": documents[index],
+            "score": float(scores[index])
+        }
+        for index in indices
+    ]
+
+print(sparse_retrieve("JWT token expiration"))
+```
+
+### 6.5 Advantages
+
+- Good at exact vocabulary matching.
+- Interpretable term-level scoring.
+- Useful for identifiers and domain-specific terms.
+- Efficient for many text-search workloads.
+- Does not require dense embedding generation.
+
+### 6.6 Limitations
+
+- Weak semantic understanding.
+- Vocabulary mismatch can cause missed results.
+- Synonyms may not match.
+- Tokenization and stemming choices affect performance.
+
+---
+
+## 7. BM25 Retrieval
+
+### 7.1 Definition
+
+BM25, or Best Matching 25, is a probabilistic lexical ranking function.
+
+It is a widely used information-retrieval algorithm and a strong baseline for RAG systems.
+
+BM25 improves on simple term-frequency approaches by accounting for:
+
+- Term frequency saturation.
+- Inverse document frequency.
+- Document length normalization.
+
+### 7.2 Formula
+
+```math
+BM25(D,Q)=
+\sum_{t\in Q}
+IDF(t)
+\cdot
+\frac{
+f(t,D)(k_1+1)
+}{
+f(t,D)+k_1
+\left(
+1-b+b\frac{|D|}{avgdl}
+\right)
+}
+```
+
+Where:
+
+| Variable   | Meaning                                 |
+| ---------- | --------------------------------------- |
+| $`D`$      | Document                                |
+| $`Q`$      | Query                                   |
+| $`t`$      | Query term                              |
+| $`f(t,D)`$ | Frequency of term in document           |
+|D|`$ | Document length |
 | $`avgdl`$  | Average document length                 |
 | $`k_1`$    | Term-frequency saturation parameter     |
 | $`b`$      | Document-length normalization parameter |
