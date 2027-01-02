@@ -1188,16 +1188,16 @@ A production retrieval agent can combine lexical and semantic search.
 
 Reciprocal Rank Fusion combines ranked result lists.
 
-```math
+$$
 RRF(d)=\sum_{r \in R}\frac{1}{k+rank_r(d)}
-```
+$$
 
 Where:
 
-- $`d`$ = document.
-- $`R`$ = retrieval result lists.
-- $`rank_r(d)`$ = document rank in a result list.
-- $`k`$ = smoothing constant.
+- $d$ = document.
+- $R$ = retrieval result lists.
+- $rank_r(d)$ = document rank in a result list.
+- $k$ = smoothing constant.
 
 Example:
 
