@@ -115,7 +115,7 @@ Do not optimize based on assumptions. Establish a reproducible workload and base
 
 For a sequential request:
 
-```math
+$$
 T_{total} =
 T_{query} +
 T_{embedding} +
@@ -124,15 +124,15 @@ T_{reranking} +
 T_{context} +
 T_{generation} +
 T_{postprocess}
-```
+$$
 
 Some independent operations can execute concurrently.
 
 For example:
 
-```math
+$$
 T_{parallel} \approx \max(T_1,T_2,\ldots,T_n)
-```
+$$
 
 rather than their sum, assuming sufficient resources and no dependency between operations.
 
@@ -228,9 +228,9 @@ Exact nearest-neighbor search compares a query against every vector.
 
 For N vectors of dimension d, a brute-force comparison generally costs:
 
-```math
+$$
 O(Nd)
-```
+$$
 
 Approximate nearest-neighbor (ANN) indexes trade some search accuracy for lower search latency.
 
@@ -303,17 +303,17 @@ Important: Query expansion can increase recall but also introduce irrelevant res
 
 Combine dense retrieval with sparse retrieval.
 
-```math
+$$
 S(d,q)=
 \alpha S_{dense}(d,q)+
 \beta S_{sparse}(d,q)
-```
+$$
 
 Where:
 
-- $`S_{dense}`$: semantic similarity.
-- $`S_{sparse}`$: lexical relevance, such as BM25.
-- $`\alpha,\beta`$: combination weights.
+- $S_{dense}$: semantic similarity.
+- $S_{sparse}$: lexical relevance, such as BM25.
+- $\alpha,\beta$: combination weights.
 
 Example:
 
@@ -329,11 +329,11 @@ merged = reciprocal_rank_fusion(
 
 Reciprocal Rank Fusion:
 
-```math
+$$
 RRF(d)=
 \sum_{r \in R}
 \frac{1}{k_0+rank_r(d)}
-```
+$$
 
 RRF is useful when the component retrievers produce scores on incompatible scales.
 
@@ -396,16 +396,16 @@ A larger model is not automatically better for every corpus.
 
 For N vectors with dimension d and b bytes per element:
 
-```math
+$$
 Memory=N\times d\times b
-```
+$$
 
 For one million vectors with 768 dimensions using float32:
 
-```math
+$$
 1,000,000\times768\times4
 =3.072\text{ GB}
-```
+$$
 
 This excludes index structures, metadata, replicas, and database overhead.
 
@@ -478,21 +478,21 @@ Cache invalidation is essential when changing models, dimensions, normalization,
 
 For cosine similarity:
 
-```math
+$$
 \operatorname{cos}(A,B)=\frac{A\cdot B}{\|A\|_2\|B\|_2}
-```
+$$
 
 For normalized vectors:
 
-```math
+$$
 \|A\|_2=\|B\|_2=1
-```
+$$
 
 Therefore:
 
-```math
+$$
 cos(A,B)=A\cdot B
-```
+$$
 
 Some databases support inner-product search on normalized vectors. Ensure query and document vectors use compatible normalization and distance semantics.
 
@@ -555,9 +555,9 @@ The model context window must accommodate:
 - Tool outputs.
 - Expected completion tokens.
 
-```math
+$$
 T_{input}+T_{output}\leq T_{window}
-```
+$$
 
 Example budget:
 
@@ -597,22 +597,22 @@ A useful optimization is to select chunks under a token budget.
 
 Conceptually:
 
-```math
+$$
 \max \sum_i relevance_i x_i
-```
+$$
 
 Subject to:
 
-```math
+$$
 \sum_i tokens_i x_i \leq B
-```
+$$
 
 Where:
 
-- $`x_i\in\{0,1\}`$.
-- $`relevance_i`$ is the chunk relevance score.
-- $`tokens_i`$ is its token count.
-- $`B`$ is the context budget.
+- $x_i\in\{0,1\}$.
+- $relevance_i$ is the chunk relevance score.
+- $tokens_i$ is its token count.
+- $B$ is the context budget.
 
 This resembles a knapsack optimization problem.
 
@@ -647,7 +647,7 @@ Selecting five chunks from the same paragraph may be less useful than selecting 
 
 Maximal Marginal Relevance (MMR):
 
-```math
+$$
 MMR=
 \arg\max_
 \left[
@@ -656,14 +656,14 @@ MMR=
 
 (1-\lambda)\max_{s\in S}Sim(d,s)
 \right]
-```
+$$
 
 Where:
 
-- $`D`$: candidate documents.
-- $`S`$: selected documents.
-- $`q`$: query.
-- $`\lambda`$: relevance-diversity balance.
+- $D$: candidate documents.
+- $S$: selected documents.
+- $q$: query.
+- $\lambda$: relevance-diversity balance.
 
 MMR helps reduce redundant context.
 
@@ -1003,10 +1003,10 @@ Tail latency matters in production because a small number of slow requests can d
 
 Throughput is the number of requests processed per unit of time.
 
-```math
+$$
 Throughput=
 \frac{CompletedRequests}{Time}
-```
+$$
 
 ### 9.1 Batching
 
@@ -1087,7 +1087,7 @@ Examples:
 
 ### 10.1 Cost components
 
-```math
+$$
 C_{total} =
 C_{embedding}+
 C_{vectorDB}+
@@ -1096,25 +1096,25 @@ C_{LLM}+
 C_{storage}+
 C_{network}+
 C_{compute}
-```
+$$
 
 ### 10.2 Token cost
 
 For a request:
 
-```math
+$$
 C_{LLM}=
 \frac{T_{input}}{10^6}P_{input}
 +
 \frac{T_{output}}{10^6}P_{output}
-```
+$$
 
 Where:
 
-- $`T_{input}`$: input tokens.
-- $`T_{output}`$: output tokens.
-- $`P_{input}`$: input price per million tokens.
-- $`P_{output}`$: output price per million tokens.
+- $T_{input}$: input tokens.
+- $T_{output}$: output tokens.
+- $P_{input}$: input price per million tokens.
+- $P_{output}$: output price per million tokens.
 
 Use actual provider pricing when estimating production expenditure.
 
@@ -1149,11 +1149,11 @@ Potential optimizations:
 
 Cost per request alone can be misleading.
 
-```math
+$$
 CostPerSuccessfulAnswer=
 \frac{TotalSystemCost}
 {NumberOfCorrectAnswers}
-```
+$$
 
 A cheaper system with poor accuracy may have a higher effective cost.
 
