@@ -1151,9 +1151,9 @@ CANCELLED
 
 Use exponential backoff for transient failures.
 
-```math
+$$
 delay_n = \min(delay_{max}, delay_0 \times 2^n)
-```
+$$
 
 For example, retry delays may increase from 1 second to 2, 4, and 8 seconds.
 
@@ -3328,9 +3328,9 @@ Record the current stage and error details for each job.
 
 Use exponential backoff:
 
-```math
+$$
 delay_n = \min(delay_{\max}, base \times 2^n)
-```
+$$
 
 Add jitter to reduce synchronized retries.
 
