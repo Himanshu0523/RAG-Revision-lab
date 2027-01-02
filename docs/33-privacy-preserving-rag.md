@@ -429,21 +429,21 @@ Differential privacy introduces controlled randomness so that the presence or ab
 
 ### 5.2 Formal definition
 
-A randomized mechanism $`M`$ satisfies $`(\epsilon,\delta)`$-differential privacy if, for every pair of neighboring datasets $`D`$ and $`D'`$, and every measurable output set $`S`$:
+A randomized mechanism $M$ satisfies $(\epsilon,\delta)$-differential privacy if, for every pair of neighboring datasets $D$ and $D'$, and every measurable output set $S$:
 
-```math
+$$
 P(M(D)\in S)
 \leq
 e^\epsilon P(M(D')\in S)+\delta
-```
+$$
 
 Where:
 
-- $`D`$ and $`D'`$ differ by one individual's data under the chosen adjacency definition.
-- $`M`$ is a randomized mechanism.
-- $`S`$ is a possible set of outputs.
-- $`\epsilon`$ is the privacy-loss parameter.
-- $`\delta`$ is the approximate-DP failure probability.
+- $D$ and $D'$ differ by one individual's data under the chosen adjacency definition.
+- $M$ is a randomized mechanism.
+- $S$ is a possible set of outputs.
+- $\epsilon$ is the privacy-loss parameter.
+- $\delta$ is the approximate-DP failure probability.
 
 ### 5.3 Understanding epsilon
 
@@ -470,7 +470,7 @@ These values are illustrative. An epsilon value has no universal meaning without
 
 Delta represents an additional probability term in approximate differential privacy.
 
-A mechanism satisfying $`(\epsilon,\delta)`$-DP allows a small additive probability of behavior not covered by the pure-DP bound.
+A mechanism satisfying $(\epsilon,\delta)$-DP allows a small additive probability of behavior not covered by the pure-DP bound.
 
 A smaller delta is generally preferable.
 
@@ -504,15 +504,15 @@ The sensitivity calculation depends on which definition is used.
 
 Sensitivity measures how much a query's result can change when one individual's data changes.
 
-For a function $`f`$, global sensitivity is:
+For a function $f$, global sensitivity is:
 
-```math
+$$
 \Delta f =
 \max_{D,D'}
 \|f(D)-f(D')\|
-```
+$$
 
-Where $`D`$ and $`D'`$ are neighboring datasets.
+Where $D$ and $D'$ are neighboring datasets.
 
 ### 6.1 Example: Count query
 
@@ -520,31 +520,31 @@ Suppose a query counts the number of employees in a department.
 
 Under add/remove adjacency:
 
-```math
+$$
 f(D)=\text{employee count}
-```
+$$
 
 Adding or removing one employee changes the result by at most one.
 
 Therefore:
 
-```math
+$$
 \Delta f=1
-```
+$$
 
 ### 6.2 Example: Bounded salary average
 
 Suppose salaries are clipped to:
 
-```math
+$$
 [L,U]
-```
+$$
 
-For a fixed dataset size $`n`$, changing one record can alter the mean by at most:
+For a fixed dataset size $n$, changing one record can alter the mean by at most:
 
-```math
+$$
 \Delta f \leq \frac{U-L}{n}
-```
+$$
 
 This bound assumes the fixed-size substitution setting.
 
@@ -556,19 +556,19 @@ Clipping values is important because unbounded values can produce unbounded sens
 
 ## 7. Laplace mechanism
 
-The Laplace mechanism provides differential privacy for numerical queries with bounded $`L_1`$ sensitivity.
+The Laplace mechanism provides differential privacy for numerical queries with bounded $L_1$ sensitivity.
 
-For a query function $`f(D)`$:
+For a query function $f(D)$:
 
-```math
+$$
 M(D)=f(D)+Laplace(0,b)
-```
+$$
 
 Where:
 
-```math
+$$
 b=\frac{\Delta f}{\epsilon}
-```
+$$
 
 The mechanism adds random noise drawn from a Laplace distribution.
 
@@ -576,11 +576,11 @@ The mechanism adds random noise drawn from a Laplace distribution.
 
 The probability density function is:
 
-```math
+$$
 p(x)=
 \frac{1}{2b}
 \exp\left(-\frac{|x|}{b}\right)
-```
+$$
 
 ### 7.2 Example
 
@@ -592,15 +592,15 @@ Suppose:
 
 Noise scale:
 
-```math
+$$
 b=\frac{1}{0.5}=2
-```
+$$
 
 The mechanism returns:
 
-```math
+$$
 M(D)=500+Laplace(0,2)
-```
+$$
 
 The output might be 498.7 or 502.1.
 
@@ -663,26 +663,26 @@ It does not automatically make arbitrary document retrieval or generated answers
 
 The Gaussian mechanism adds normally distributed noise.
 
-```math
+$$
 M(D)=f(D)+\mathcal{N}(0,\sigma^2)
-```
+$$
 
 Where:
 
-- $`\sigma`$ is the standard deviation.
+- $\sigma$ is the standard deviation.
 - Sensitivity determines the necessary noise magnitude.
 - Epsilon and delta determine the privacy guarantee.
 
-A common sufficient calibration for the classical Gaussian mechanism, under the stated condition $`0<\epsilon<1`$, is:
+A common sufficient calibration for the classical Gaussian mechanism, under the stated condition $0<\epsilon<1$, is:
 
-```math
+$$
 \sigma \geq
 \frac{
 \Delta_2 f\sqrt{2\ln(1.25/\delta)}
 }{
 \epsilon
 }
-```
+$$
 
 This is a conservative textbook bound, not the most efficient calibration for every application.
 
@@ -728,7 +728,7 @@ def gaussian_mechanism(
 | ------------------------- | ------------------------------- | --------------------------------------------- |
 | Noise distribution        | Laplace                         | Normal                                        |
 | Typical privacy framework | Pure DP                         | Approximate DP                                |
-| Sensitivity norm          | Commonly $`L_1`$                | Commonly $`L_2`$                              |
+| Sensitivity norm          | Commonly $L_1$                | Commonly $L_2$                              |
 | Parameters                | Sensitivity and epsilon         | Sensitivity, epsilon, delta                   |
 | Common applications       | Counts and numerical statistics | Higher-dimensional queries and model training |
 
@@ -750,28 +750,28 @@ Suppose an analytics system performs three queries:
 
 Under basic sequential composition:
 
-```math
+$$
 \epsilon_
 =========
 
 0.2+0.3+0.4
-```
+$$
 
-```math
+$$
 \epsilon_{total}=0.9
-```
+$$
 
 If each query satisfies pure differential privacy, the combined mechanism satisfies:
 
-```math
+$$
 (0.9,0)\text{-DP}
-```
+$$
 
 This is the basic composition rule.
 
 For approximate DP, a simple basic composition bound is:
 
-```math
+$$
 (\epsilon_,\delta_)
 ===================
 
@@ -779,7 +779,7 @@ For approximate DP, a simple basic composition bound is:
 \sum_i\epsilon_i,
 \sum_i\delta_i
 \right)
-```
+$$
 
 More advanced composition theorems and privacy accountants can provide tighter bounds.
 
@@ -907,20 +907,20 @@ High-level process:
 
 Gradient clipping:
 
-```math
+$$
 \bar{g}_i=
 g_i\cdot
 \min\left(
 1,
 \frac{C}{\|g_i\|_2}
 \right)
-```
+$$
 
 Where:
 
-- $`g_i`$ is an individual example's gradient.
-- $`C`$ is the clipping norm.
-- $`\bar{g}_i`$ is the clipped gradient.
+- $g_i$ is an individual example's gradient.
+- $C$ is the clipping norm.
+- $\bar{g}_i$ is the clipped gradient.
 
 The mechanism adds noise to the aggregate gradient and accounts for privacy loss over training steps.
 
@@ -968,9 +968,9 @@ Embeddings are numerical representations of text.
 
 A document may be converted into:
 
-```math
+$$
 v=[v_1,v_2,\ldots,v_d]
-```
+$$
 
 For example:
 
@@ -1814,11 +1814,11 @@ Sensitivity measures the maximum change in a query's output when one individual'
 
 ### Q5. Explain the Laplace mechanism.
 
-It adds Laplace-distributed noise calibrated to the query's $`L_1`$ sensitivity and privacy parameter epsilon.
+It adds Laplace-distributed noise calibrated to the query's $L_1$ sensitivity and privacy parameter epsilon.
 
 ### Q6. Explain the Gaussian mechanism.
 
-It adds Gaussian noise calibrated to the query's $`L_2`$ sensitivity and privacy parameters epsilon and delta.
+It adds Gaussian noise calibrated to the query's $L_2$ sensitivity and privacy parameters epsilon and delta.
 
 ### Q7. What is a privacy budget?
 
