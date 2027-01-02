@@ -1239,19 +1239,19 @@ Longer prompts can increase:
 
 A simplified cost model:
 
-```math
+$$
 C =
 \frac{T_{in}}{10^6}P_{in}
 +
 \frac{T_{out}}{10^6}P_{out}
-```
+$$
 
 Where:
 
-- $`T_{in}`$: input tokens.
-- $`T_{out}`$: output tokens.
-- $`P_{in}`$: price per million input tokens.
-- $`P_{out}`$: price per million output tokens.
+- $T_{in}$: input tokens.
+- $T_{out}$: output tokens.
+- $P_{in}$: price per million input tokens.
+- $P_{out}$: price per million output tokens.
 
 Actual provider pricing may include caching, model-specific rates, and other charges.
 
@@ -1270,10 +1270,10 @@ Actual provider pricing may include caching, model-specific rates, and other cha
 
 A useful internal metric:
 
-```math
+$$
 Efficiency =
 \frac{QualityScore}{CostPerRequest}
-```
+$$
 
 This metric is useful for comparison but should not be optimized alone. Security, correctness, and latency constraints remain independent requirements.
 
