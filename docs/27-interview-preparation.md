@@ -351,18 +351,18 @@ Evaluate:
 
 ### Q3. What is cosine similarity?
 
-For vectors $`A`$ and $`B`$:
+For vectors $A$ and $B$:
 
-```math
+$$
 \mathrm{cosine}(A,B)=
 \frac{A\cdot B}{\|A\|\|B\|}
-```
+$$
 
 For normalized vectors:
 
-```math
+$$
 \mathrm{cosine}(A,B)=A\cdot B
-```
+$$
 
 ### Q4. What happens when the embedding model changes?
 
@@ -484,10 +484,10 @@ Hybrid search combines sparse and dense retrieval.
 
 A simple weighted fusion formula:
 
-```math
+$$
 S(d)=\alpha S_{\text{dense}}(d)
 +(1-\alpha)S_{\text{sparse}}(d)
-```
+$$
 
 However, scores from different retrieval systems may have incompatible scales. Rank-based fusion is often safer.
 
@@ -495,16 +495,16 @@ However, scores from different retrieval systems may have incompatible scales. R
 
 RRF combines rankings from multiple retrievers:
 
-```math
+$$
 RRF(d)=\sum_{r\in R}
 \frac{1}{k+\mathrm{rank}_r(d)}
-```
+$$
 
 Where:
 
-- $`R`$ is the set of rankings.
-- $`k`$ is a smoothing constant.
-- $`\mathrm{rank}_r(d)`$ is the document rank.
+- $R$ is the set of rankings.
+- $k$ is a smoothing constant.
+- $\mathrm{rank}_r(d)$ is the document rank.
 
 RRF does not require direct score normalization.
 
@@ -757,34 +757,34 @@ Retrieves and generates over combinations of:
 
 **Precision@K**
 
-```math
+$$
 Precision@K =
 \frac{\text{Relevant retrieved documents}}
 {K}
-```
+$$
 
 **Recall@K**
 
-```math
+$$
 Recall@K =
 \frac{\text{Relevant retrieved documents}}
 {\text{All relevant documents}}
-```
+$$
 
 **Mean Reciprocal Rank**
 
-```math
+$$
 MRR =
 \frac{1}{N}
 \sum_{i=1}^{N}\frac{1}{rank_i}
-```
+$$
 
 **Normalized Discounted Cumulative Gain**
 
-```math
+$$
 NDCG@K =
 \frac{DCG@K}{IDCG@K}
-```
+$$
 
 ### Q3. What is faithfulness?
 
@@ -870,14 +870,14 @@ Cache keys must account for authorization, tenant identity, document/index versi
 
 Track:
 
-```math
+$$
 TotalCost =
 EmbeddingCost+
 RetrievalCost+
 RerankingCost+
 LLMCost+
 InfrastructureCost
-```
+$$
 
 Use smaller models for suitable tasks, reduce unnecessary tokens, cache reusable results, and optimize candidate selection.
 
@@ -1264,7 +1264,7 @@ def reciprocal_rank_fusion(
     )
 ```
 
-Expected complexity: $`O(N + D\log D)`$, where $`N`$ is the total number of ranked entries and $`D`$ is the number of unique documents.
+Expected complexity: $O(N + D\log D)$, where $N$ is the total number of ranked entries and $D$ is the number of unique documents.
 
 ---
 
@@ -1278,12 +1278,12 @@ Instead of reducing an entire document to one vector, it retains multiple token-
 
 ### Q2. Explain MaxSim.
 
-For query token vectors $`q_i`$ and document token vectors $`d_j`$:
+For query token vectors $q_i$ and document token vectors $d_j$:
 
-```math
+$$
 Score(Q,D)=
 \sum_i \max_j(q_i^\top d_j)
-```
+$$
 
 Each query token finds its best matching document token, and the scores are aggregated.
 
@@ -1410,24 +1410,24 @@ A model is calibrated when predictions assigned a confidence level correspond to
 
 ECE measures differences between confidence and observed accuracy across confidence bins.
 
-```math
+$$
 ECE =
 \sum_{b=1}^{B}
 \frac{|S_b|}{N}
 \left|
 acc(S_b)-conf(S_b)
 \right|
-```
+$$
 
 ### Q3. What is a Brier score?
 
 For binary predictions:
 
-```math
+$$
 BS =
 \frac{1}{N}
 \sum_{i=1}^{N}(p_i-y_i)^2
-```
+$$
 
 Lower values indicate better probabilistic predictions.
 
