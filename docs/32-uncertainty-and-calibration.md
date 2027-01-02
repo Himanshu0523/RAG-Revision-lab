@@ -429,15 +429,7 @@ Let:
 Then:
 
 ```math
-ECE =
-\sum_^
-\frac
-\left|
-\operatorname(B_m)
-------------------
-
-\mathrm{conf}(B_m)
-\right|
+ECE = \sum_{m=1}^{M}\frac{|B_m|}{N}\left|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\right|
 ```
 
 Lower ECE generally indicates better calibration.
