@@ -319,23 +319,23 @@ The system searches for relevant diagrams rather than only searching extracted d
 
 An image encoder converts visual content into a numerical representation.
 
-```math
+$$
 E_I = f_I(I)
-```
+$$
 
 Where:
 
-- $`I`$ = input image.
-- $`f_I`$ = image encoder.
-- $`E_I`$ = image embedding.
+- $I$ = input image.
+- $f_I$ = image encoder.
+- $E_I$ = image embedding.
 
 For text-to-image retrieval, a text encoder produces:
 
-```math
+$$
 E_T = f_T(Q)
-```
+$$
 
-Where $`Q`$ is the user query.
+Where $Q$ is the user query.
 
 The system can compare text and image embeddings when both encoders map their representations into a compatible shared embedding space.
 
@@ -365,13 +365,13 @@ CLIP is a model architecture that learns aligned representations of images and t
 
 The similarity score can be calculated using cosine similarity:
 
-```math
+$$
 \operatorname(I,T)
 ==================
 
 \frac{E_I \cdot E_T}
 {\|E_I\|\|E_T\|}
-```
+$$
 
 CLIP is useful for:
 
@@ -670,14 +670,14 @@ Audio RAG generally combines speech recognition, text retrieval, and optionally 
 
 Automatic Speech Recognition (ASR) converts spoken language into text.
 
-```math
+$$
 A \rightarrow T
-```
+$$
 
 Where:
 
-- $`A`$ = audio input.
-- $`T`$ = transcribed text.
+- $A$ = audio input.
+- $T$ = transcribed text.
 
 The transcription should preserve timestamps when possible.
 
@@ -853,11 +853,11 @@ Examples:
 
 A video contains a sequence of frames.
 
-```math
+$$
 V = \{F_1,F_2,\ldots,F_n\}
-```
+$$
 
-Where $`F_i`$ represents an individual frame.
+Where $F_i$ represents an individual frame.
 
 A simple strategy extracts frames at fixed intervals.
 
@@ -996,25 +996,25 @@ A multimodal embedding maps content from one or more modalities into a vector re
 
 For example:
 
-```math
+$$
 E_T = f_T(T)
-```
+$$
 
-```math
+$$
 E_I = f_I(I)
-```
+$$
 
-```math
+$$
 E_A = f_A(A)
-```
+$$
 
 Where:
 
-- $`T`$ = text.
-- $`I`$ = image.
-- $`A`$ = audio.
-- $`f`$ = modality-specific encoder.
-- $`E`$ = embedding.
+- $T$ = text.
+- $I$ = image.
+- $A$ = audio.
+- $f$ = modality-specific encoder.
+- $E$ = embedding.
 
 Some models support shared representations across modalities. Others produce separate representations that require modality-specific retrieval and fusion.
 
@@ -1156,20 +1156,20 @@ It is useful when:
 
 Reciprocal Rank Fusion (RRF) combines rankings from multiple retrieval systems.
 
-```math
+$$
 RRF(d)
 ======
 
 \sum_{r \in R}
 \frac{1}{k + rank_r(d)}
-```
+$$
 
 Where:
 
-- $`d`$ = candidate document.
-- $`R`$ = retrieval systems.
-- $`rank_r(d)`$ = rank of document $`d`$ in retriever $`r`$.
-- $`k`$ = smoothing constant.
+- $d$ = candidate document.
+- $R$ = retrieval systems.
+- $rank_r(d)$ = rank of document $d$ in retriever $r$.
+- $k$ = smoothing constant.
 
 Python implementation:
 
@@ -1387,22 +1387,22 @@ Common metrics:
 
 Character Error Rate:
 
-```math
+$$
 CER = \frac{S+D+I}{N}
-```
+$$
 
 Where:
 
-- $`S`$ = substitutions.
-- $`D`$ = deletions.
-- $`I`$ = insertions.
-- $`N`$ = number of characters in the reference.
+- $S$ = substitutions.
+- $D$ = deletions.
+- $I$ = insertions.
+- $N$ = number of characters in the reference.
 
 Word Error Rate:
 
-```math
+$$
 WER = \frac{S+D+I}{N}
-```
+$$
 
 Here, the units are words rather than characters.
 
@@ -1428,16 +1428,16 @@ Here, the units are words rather than characters.
 
 Temporal Intersection over Union:
 
-```math
+$$
 IoU =
 \frac{|P \cap G|}
 {|P \cup G|}
-```
+$$
 
 Where:
 
-- $`P`$ = predicted time interval.
-- $`G`$ = ground-truth time interval.
+- $P$ = predicted time interval.
+- $G$ = ground-truth time interval.
 
 ### 12.5 Generation evaluation
 
@@ -1508,7 +1508,7 @@ A multimodal RAG benchmark should contain questions requiring:
 
 A simplified cost model:
 
-```math
+$$
 C_
 ==
 
@@ -1521,7 +1521,7 @@ C_{storage}
 C_{retrieval}
 +
 C_{generation}
-```
+$$
 
 Cost can be reduced through:
 
