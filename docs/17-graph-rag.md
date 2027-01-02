@@ -231,21 +231,21 @@ Edge properties:
 
 A fundamental knowledge representation is the subject-predicate-object triple.
 
-```math
+$$
 (subject,\ predicate,\ object)
-```
+$$
 
 Example:
 
-```math
+$$
 (Node.js,\ USES,\ V8)
-```
+$$
 
 Another example:
 
-```math
+$$
 (CodeCollabArena,\ USES,\ MongoDB)
-```
+$$
 
 A collection of triples forms a graph.
 
@@ -967,13 +967,13 @@ def dfs(graph: dict, start: str):
 
 ### Complexity
 
-For a graph with $`V`$ vertices and $`E`$ edges:
+For a graph with $V$ vertices and $E$ edges:
 
 | Algorithm                 | Time complexity                      |
 | ------------------------- | ------------------------------------ |
-| BFS                       | $`O(V+E)`$                           |
-| DFS                       | $`O(V+E)`$                           |
-| Dijkstra with binary heap | $`O((V+E)\log V)`$                   |
+| BFS                       | $O(V+E)$                           |
+| DFS                       | $O(V+E)$                           |
+| Dijkstra with binary heap | $O((V+E)\log V)$                   |
 | A*                        | Depends on graph and heuristic       |
 | PageRank                  | Depends on iterations and graph size |
 
@@ -1139,7 +1139,7 @@ The graph can contain multiple communities representing different domains.
 
 A common measure for evaluating graph community structure is modularity.
 
-```math
+$$
 Q = \frac{1}{2m}
 \sum_{ij}
 \left[
@@ -1147,15 +1147,15 @@ A_{ij} -
 \frac{k_i k_j}{2m}
 \right]
 \delta(c_i,c_j)
-```
+$$
 
 Where:
 
-- $`A_{ij}`$: adjacency matrix value.
-- $`k_i,k_j`$: node degrees.
-- $`m`$: number of edges.
-- $`c_i,c_j`$: community assignments.
-- $`\delta`$: equals 1 when nodes belong to the same community.
+- $A_{ij}$: adjacency matrix value.
+- $k_i,k_j$: node degrees.
+- $m$: number of edges.
+- $c_i,c_j$: community assignments.
+- $\delta$: equals 1 when nodes belong to the same community.
 
 Higher modularity can indicate stronger community structure, although it is not a universal measure of community quality.
 
