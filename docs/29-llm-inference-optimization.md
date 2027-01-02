@@ -13,12 +13,12 @@ LLM inference is the process of using a trained model to generate predictions or
 
 For an autoregressive language model:
 
-\[
+```math
 P(x_1,x_2,\ldots,x_n)
 =====================
 
 \prod_{t=1}^{n}P(x_t|x_1,\ldots,x_{t-1})
-\]
+```
 
 The model generates tokens sequentially, with each new token conditioned on the preceding context.
 
@@ -89,50 +89,50 @@ The exact compute and memory bottlenecks depend on model size, hardware, sequenc
 
 ### 2.1 Self-attention
 
-For hidden representations \(X\):
+For hidden representations $`X`$:
 
-\[
+```math
 Q=XW_Q
-\]
+```
 
-\[
+```math
 K=XW_K
-\]
+```
 
-\[
+```math
 V=XW_V
-\]
+```
 
 Scaled dot-product attention:
 
-\[
+```math
 Attention(Q,K,V)=
 softmax\left(
 \frac{QK^T}{\sqrt{d_k}}+M
 \right)V
-\]
+```
 
 Where:
 
-- \(Q\): Query matrix.
-- \(K\): Key matrix.
-- \(V\): Value matrix.
-- \(d_k\): Key dimension.
-- \(M\): Attention mask.
+- $`Q`$: Query matrix.
+- $`K`$: Key matrix.
+- $`V`$: Value matrix.
+- $`d_k`$: Key dimension.
+- $`M`$: Attention mask.
 
 The mask prevents a token from attending to future tokens in a causal language model.
 
 ### 2.2 Why is attention expensive?
 
-For a sequence of length \(L\), standard attention score computation involves an \(L \times L\) interaction matrix.
+For a sequence of length $`L`$, standard attention score computation involves an $`L \times L`$ interaction matrix.
 
 Its attention computation has quadratic sequence-length scaling:
 
-\[
+```math
 O(L^2d)
-\]
+```
 
-where \(d\) is the hidden dimension, omitting architectural and implementation-specific constants.
+where $`d`$ is the hidden dimension, omitting architectural and implementation-specific constants.
 
 This creates challenges for long-context inference.
 
@@ -210,20 +210,20 @@ For a decoder-only transformer, cache size grows with:
 
 For standard K and V storage:
 
-\[
+```math
 M_{KV}=
 2 \times L \times B \times S
 \times H_{KV}\times D_H\times Bytes
-\]
+```
 
 Where:
 
-- \(L\): Number of transformer layers.
-- \(B\): Number of active sequences.
-- \(S\): Cached sequence length.
-- \(H_{KV}\): Number of KV heads.
-- \(D_H\): Dimension per KV head.
-- \(Bytes\): Bytes per element.
+- $`L`$: Number of transformer layers.
+- $`B`$: Number of active sequences.
+- $`S`$: Cached sequence length.
+- $`H_{KV}`$: Number of KV heads.
+- $`D_H`$: Dimension per KV head.
+- $`Bytes`$: Bytes per element.
 - Factor 2: Key and value tensors.
 
 ### 3.5 Example calculation
@@ -237,15 +237,15 @@ Assume:
 - Batch size = 1.
 - BF16 cache = 2 bytes per element.
 
-\[
+```math
 M_{KV}=
 2\times32\times1\times8192
 \times8\times128\times2
-\]
+```
 
-\[
+```math
 M_{KV}=1,073,741,824\ bytes
-\]
+```
 
 <badge color="success">1 GiB KV cache</badge>
 
@@ -302,14 +302,14 @@ The resulting problem affects:
 
 A practical inference memory budget must account for:
 
-\[
+```math
 M_{total} =
 M_{weights}+
 M_{KV}+
 M_{activations}+
 M_{workspace}+
 M_{runtime}
-\]
+```
 
 Do not allocate all GPU memory to model weights. Runtime and KV cache capacity determine serving concurrency.
 
@@ -340,7 +340,7 @@ KV eviction is not equivalent to ordinary Redis cache eviction.
 
 ### 5.3 Sliding-window attention
 
-A model configured for a sliding window of size \(W\) attends only to a bounded recent context.
+A model configured for a sliding window of size $`W`$ attends only to a bounded recent context.
 
 ```text
 Full sequence:
@@ -518,11 +518,11 @@ A naive implementation that simply accepts every proposed token does not preserv
 
 Acceptance rate:
 
-\[
+```math
 AcceptanceRate=
 \frac{\text{Accepted draft tokens}}
 {\text{Proposed draft tokens}}
-\]
+```
 
 A high acceptance rate generally improves the opportunity for speedup.
 
@@ -814,10 +814,10 @@ This example demonstrates transport only. A production endpoint should connect t
 
 TTFT measures the time from request initiation until the first generated token becomes available.
 
-\[
+```math
 TTFT =
 T_{first\ token}-T_{request\ start}
-\]
+```
 
 It includes relevant request processing and model prefill time, depending on where measurement starts and ends.
 
@@ -827,13 +827,13 @@ TPOT measures average time per generated output token after the first token.
 
 A simplified formula:
 
-\[
+```math
 TPOT=
 \frac{T_{last\ token}-T_{first\ token}}
 {N_{output}-1}
-\]
+```
 
-for \(N_{output}>1\).
+for $`N_{output}>1`$.
 
 ### 11.3 Inter-token latency
 
@@ -861,16 +861,16 @@ A request produces 100 tokens.
 - First token arrives at 500 ms.
 - Last token arrives at 2,480 ms.
 
-\[
+```math
 TPOT=\frac{2480-500}{99}
 =20\ ms
-\]
+```
 
 Approximate generation rate:
 
-\[
+```math
 TokensPerSecond=\frac{1000}{20}=50
-\]
+```
 
 This uses average inter-token time and is not a substitute for measured end-to-end throughput.
 
@@ -911,27 +911,27 @@ Different implementations support different combinations.
 
 Reduces model weight storage.
 
-For a model with \(P\) parameters:
+For a model with $`P`$ parameters:
 
-\[
+```math
 Memory \approx P \times BytesPerParameter
-\]
+```
 
 For 7 billion parameters:
 
 FP16:
 
-\[
+```math
 7\times10^9\times2
 =14\ GB
-\]
+```
 
 INT4 idealized payload:
 
-\[
+```math
 7\times10^9\times0.5
 =3.5\ GB
-\]
+```
 
 These are decimal GB estimates and exclude quantization metadata, runtime memory, and KV cache.
 
@@ -985,14 +985,14 @@ Longer context can increase:
 
 Define:
 
-\[
+```math
 B_{context}=
 B_{system}+
 B_{history}+
 B_{query}+
 B_{retrieval}+
 B_{tools}
-\]
+```
 
 The total must remain within the model's usable context capacity, leaving room for generated output and any required runtime tokens.
 
@@ -1021,10 +1021,10 @@ Suppose:
 
 Available retrieval budget:
 
-\[
+```math
 16000-1000-2000-200-2000
 =10800
-\]
+```
 
 The retrieval context should not exceed 10,800 tokens under these assumptions.
 

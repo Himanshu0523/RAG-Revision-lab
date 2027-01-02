@@ -231,16 +231,16 @@ Output:
 
 Mathematically:
 
-\[
+```math
 f_\theta(x) = \mathbf{v} \in \mathbb{R}^{d}
-\]
+```
 
 Where:
 
-- \(x\) = input text
-- \(f_\theta\) = embedding model
-- \(\mathbf{v}\) = resulting vector
-- \(d\) = embedding dimension
+- $`x`$ = input text
+- $`f_\theta`$ = embedding model
+- $`\mathbf{v}`$ = resulting vector
+- $`d`$ = embedding dimension
 
 Embedding models capture semantic representations that allow related queries and documents to be matched.
 
@@ -336,15 +336,15 @@ Examples:
 
 A document embedding is represented as:
 
-\[
+```math
 D_i = [d_1,d_2,\ldots,d_n]
-\]
+```
 
 A query embedding is represented as:
 
-\[
+```math
 Q = [q_1,q_2,\ldots,q_n]
-\]
+```
 
 Both vectors must belong to compatible embedding spaces.
 
@@ -352,18 +352,18 @@ Both vectors must belong to compatible embedding spaces.
 
 Cosine similarity measures the angle between two vectors.
 
-\[
-\operatorname{cosine}(Q,D)=
+```math
+\mathrm{cosine}(Q,D)=
 \frac{Q\cdot D}{\|Q\|\|D\|}
-\]
+```
 
 Where:
 
-- \(Q\) = query vector
-- \(D\) = document vector
-- \(Q \cdot D\) = dot product
-- \(\|Q\|\) = query vector magnitude
-- \(\|D\|\) = document vector magnitude
+- $`Q`$ = query vector
+- $`D`$ = document vector
+- $`Q \cdot D`$ = dot product
+- $`\|Q\|`$ = query vector magnitude
+- $`\|D\|`$ = document vector magnitude
 
 Interpretation:
 
@@ -375,27 +375,27 @@ These are geometric interpretations, not universal semantic confidence levels.
 
 ### 4.3 Dot Product
 
-\[
+```math
 Q\cdot D = \sum_{i=1}^{n}q_i d_i
-\]
+```
 
 For normalized vectors, dot-product ranking and cosine-similarity ranking are equivalent.
 
 ### 4.4 Euclidean Distance
 
-\[
+```math
 d(Q,D)=\sqrt{\sum_{i=1}^{n}(q_i-d_i)^2}
-\]
+```
 
 Smaller distance indicates closer vectors.
 
 ### 4.5 Retrieval Objective
 
-Given a query \(Q\), retrieve the top-k documents:
+Given a query $`Q`$, retrieve the top-k documents:
 
-\[
-R(Q)=TopK(D,\operatorname{Similarity}(Q,D))
-\]
+```math
+R(Q)=TopK(D,\mathrm{Similarity}(Q,D))
+```
 
 The retrieval stage should prioritize relevant evidence while respecting latency and context constraints.
 
@@ -403,19 +403,19 @@ The retrieval stage should prioritize relevant evidence while respecting latency
 
 A simplified RAG formulation is:
 
-\[
+```math
 P(y\mid x)=
 \sum_{z\in R(x)}
 P_\eta(z\mid x)P_\theta(y\mid x,z)
-\]
+```
 
 Where:
 
-- \(x\) = input query
-- \(z\) = retrieved document
-- \(P_\eta\) = retrieval probability
-- \(P_\theta\) = generation probability
-- \(y\) = generated output
+- $`x`$ = input query
+- $`z`$ = retrieved document
+- $`P_\eta`$ = retrieval probability
+- $`P_\theta`$ = generation probability
+- $`y`$ = generated output
 
 This formulation is associated with the original RAG research architecture. Many practical RAG applications instead use a top-k retrieval-and-prompting workflow.
 

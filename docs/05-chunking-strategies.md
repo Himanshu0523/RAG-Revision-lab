@@ -188,23 +188,23 @@ Chunk 3:
 
 ### Formula
 
-For chunk size \(C\) and overlap \(O\):
+For chunk size $`C`$ and overlap $`O`$:
 
-\[
+```math
 Step = C - O
-\]
+```
 
 The next chunk starts at:
 
-\[
+```math
 Start_{i+1} = Start_i + C - O
-\]
+```
 
 Constraint:
 
-\[
+```math
 0 \leq O < C
-\]
+```
 
 ### Implementation
 
@@ -253,15 +253,15 @@ def chunk_with_overlap(
 
 Overlap percentage:
 
-\[
+```math
 Overlap\% = \frac{O}{C} \times 100
-\]
+```
 
 For a chunk size of 500 tokens and overlap of 100 tokens:
 
-\[
+```math
 Overlap\% = \frac{100}{500} \times 100 = 20\%
-\]
+```
 
 **Important:** 10–20% overlap is a reasonable experimental starting point for some text corpora, not a universal optimum. Evaluate it against your actual retrieval workload.
 
@@ -675,23 +675,23 @@ First, split text into sentences.
 
 Generate an embedding for each sentence:
 
-\[
+```math
 e_i = Embedding(s_i)
-\]
+```
 
 Calculate cosine similarity between neighboring sentences:
 
-\[
+```math
 Similarity(e_i,e_{i+1}) =
 \frac{e_i \cdot e_{i+1}}
 {\|e_i\|\|e_{i+1}\|}
-\]
+```
 
 A semantic distance can be defined as:
 
-\[
+```math
 D_i = 1 - Similarity(e_i,e_{i+1})
-\]
+```
 
 If the distance is sufficiently high, it may indicate a topic boundary.
 
@@ -1128,17 +1128,17 @@ Chunk vectors
 
 Let the contextualized token embeddings be:
 
-\[
+```math
 H = [h_1,h_2,\ldots,h_n]
-\]
+```
 
-For a chunk covering token positions \(a\) to \(b\):
+For a chunk covering token positions $`a`$ to $`b`$:
 
-\[
+```math
 e_{chunk} =
 \frac{1}{b-a+1}
 \sum_{i=a}^{b} h_i
-\]
+```
 
 The resulting vector contains information influenced by the larger document context.
 
@@ -1421,41 +1421,41 @@ Chunking should be evaluated through downstream retrieval performance, not merel
 
 Measures the proportion of retrieved chunks that are relevant.
 
-\[
+```math
 Precision@K =
 \frac{\text{Relevant retrieved chunks}}
 {\text{Total retrieved chunks}}
-\]
+```
 
 **Recall@K**
 
 Measures the proportion of relevant chunks successfully retrieved.
 
-\[
+```math
 Recall@K =
 \frac{\text{Relevant retrieved chunks}}
 {\text{Total relevant chunks}}
-\]
+```
 
 **F1 Score**
 
-\[
+```math
 F1 =
 2 \times
 \frac{Precision \times Recall}
 {Precision + Recall}
-\]
+```
 
 **MRR**
 
 Mean Reciprocal Rank measures how highly the first relevant result appears.
 
-\[
+```math
 MRR =
 \frac{1}{|Q|}
 \sum_{q \in Q}
 \frac{1}{rank_q}
-\]
+```
 
 **nDCG@K**
 

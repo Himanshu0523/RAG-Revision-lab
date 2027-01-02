@@ -375,17 +375,17 @@ Each step commits independently. If a later step fails, the system can execute c
 
 A Saga is a sequence of local transactions:
 
-\[
+```math
 S = T_1, T_2, T_3, \ldots, T_n
-\]
+```
 
-Each transaction \(T_i\) has a possible compensating action \(C_i\).
+Each transaction $`T_i`$ has a possible compensating action $`C_i`$.
 
-If transaction \(T_k\) fails, compensation may execute in reverse order:
+If transaction $`T_k`$ fails, compensation may execute in reverse order:
 
-\[
+```math
 C_{k-1}, C_{k-2}, \ldots, C_1
-\]
+```
 
 Compensation is a business operation, not necessarily a database rollback.
 
@@ -866,13 +866,13 @@ Current state is reconstructed by replaying events or loading a snapshot and app
 
 ### 5.2 Event replay
 
-Let the initial state be \(S_0\), and let events be \(E_1, E_2, \ldots, E_n\).
+Let the initial state be $`S_0`$, and let events be $`E_1, E_2, \ldots, E_n`$.
 
 A state transition function applies each event:
 
-\[
+```math
 S_n = f(f(\ldots f(S_0,E_1),E_2)\ldots,E_n)
-\]
+```
 
 Example:
 
@@ -975,9 +975,9 @@ E1 -> E2 -> E3 -> E4 -> E5 -> E6
 
 Reconstruction becomes:
 
-\[
+```math
 S_6 = apply(apply(S_4,E_5),E_6)
-\]
+```
 
 Snapshots are optimizations. The event history remains the authoritative source.
 
@@ -1207,9 +1207,9 @@ An operation is idempotent if repeating it produces the same intended result as 
 
 Mathematically:
 
-\[
+```math
 f(f(x)) = f(x)
-\]
+```
 
 Distributed systems frequently retry operations because they cannot always determine whether a previous request succeeded.
 
@@ -1830,25 +1830,25 @@ Not all errors should be retried.
 
 A common retry schedule is:
 
-\[
+```math
 d_n = \min(d_{\max},d_0 \cdot 2^n)
-\]
+```
 
 Where:
 
-- \(d_0\) = initial delay.
-- \(n\) = retry number.
-- \(d_{\max}\) = maximum delay.
+- $`d_0`$ = initial delay.
+- $`n`$ = retry number.
+- $`d_{\max}`$ = maximum delay.
 
 Add random jitter to avoid synchronized retry storms.
 
 One full-jitter strategy:
 
-\[
+```math
 d_n = U(0,\min(d_{\max},d_0 \cdot 2^n))
-\]
+```
 
-Where \(U(a,b)\) is a uniform random value between \(a\) and \(b\).
+Where $`U(a,b)`$ is a uniform random value between $`a`$ and $`b`$.
 
 Example:
 
@@ -2253,20 +2253,20 @@ Useful mechanisms:
 
 Let:
 
-- \(\lambda\) = average arrival rate.
-- \(\mu\) = average processing rate.
+- $`\lambda`$ = average arrival rate.
+- $`\mu`$ = average processing rate.
 
 For a stable single-server queue, the basic utilization ratio is:
 
-\[
+```math
 \rho = \frac{\lambda}{\mu}
-\]
+```
 
 A necessary stability condition in the simple model is:
 
-\[
+```math
 \rho < 1
-\]
+```
 
 If arrival rate consistently exceeds processing capacity, the queue grows without bound unless the system rejects, throttles, or redirects work.
 

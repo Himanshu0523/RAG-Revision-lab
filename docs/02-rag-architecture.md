@@ -293,11 +293,11 @@ This improves retrieval precision while preserving sufficient context for genera
 
 An embedding model transforms text into a numerical vector.
 
-\[
+```math
 f: \text{Text} \rightarrow \mathbb{R}^{d}
-\]
+```
 
-Where \(d\) represents the embedding dimension.
+Where $`d`$ represents the embedding dimension.
 
 Example:
 
@@ -337,22 +337,22 @@ print(vectors.shape)
 
 **Cosine similarity**
 
-\[
-\operatorname{cos}(A,B)=
+```math
+\mathrm{cos}(A,B)=
 \frac{A \cdot B}{\|A\|\|B\|}
-\]
+```
 
 **Dot product**
 
-\[
+```math
 A \cdot B = \sum_{i=1}^{d} A_iB_i
-\]
+```
 
 **Euclidean distance**
 
-\[
+```math
 d(A,B)=\sqrt{\sum_{i=1}^{d}(A_i-B_i)^2}
-\]
+```
 
 Do not assume scores from different vector databases or embedding models are directly comparable.
 
@@ -528,13 +528,13 @@ Retrieval identifies relevant knowledge from the indexed corpus.
 
 Dense retrieval uses semantic embeddings.
 
-\[
+```math
 q = f(\text{user query})
-\]
+```
 
-\[
-D_q = \operatorname{TopKSimilarity}(q,D)
-\]
+```math
+D_q = \mathrm{TopKSimilarity}(q,D)
+```
 
 Advantages:
 
@@ -559,22 +559,22 @@ Common methods:
 
 BM25 scoring:
 
-\[
-\operatorname{BM25}(q,d)=
+```math
+\mathrm{BM25}(q,d)=
 \sum_{t \in q}
 IDF(t)
 \cdot
 \frac{f(t,d)(k_1+1)}
 {f(t,d)+k_1(1-b+b\frac{|d|}{avgdl})}
-\]
+```
 
 Where:
 
-- \(f(t,d)\): Frequency of term \(t\) in document \(d\).
-- \(|d|\): Document length.
-- \(avgdl\): Average document length.
-- \(k_1,b\): Tuning parameters.
-- \(IDF(t)\): Inverse document frequency.
+- $`f(t,d)`$: Frequency of term $`t`$ in document $`d`$.
+- $`|d|`$: Document length.
+- $`avgdl`$: Average document length.
+- $`k_1,b`$: Tuning parameters.
+- $`IDF(t)`$: Inverse document frequency.
 
 ### 7.3 Hybrid retrieval
 
@@ -592,10 +592,10 @@ flowchart TD
 
 One fusion method is Reciprocal Rank Fusion (RRF):
 
-\[
+```math
 RRF(d)=\sum_{r \in R}
-\frac{1}{k+\operatorname{rank}_r(d)}
-\]
+\frac{1}{k+\mathrm{rank}_r(d)}
+```
 
 RRF combines ranked lists without requiring their original relevance scores to have the same scale.
 
@@ -747,14 +747,14 @@ Do not assume that putting the highest-scoring chunk first always produces the b
 
 A prompt must fit within the model's available context window.
 
-\[
+```math
 T_{\text{prompt}} =
 T_{\text{system}}+
 T_{\text{history}}+
 T_{\text{question}}+
 T_{\text{context}}+
 T_{\text{output reserve}}
-\]
+```
 
 The context budget must account for conversation history and expected answer length, not only retrieved chunks.
 
@@ -998,7 +998,7 @@ Use stable document and chunk identifiers so updates do not create uncontrolled 
 
 ### 13.1 Latency decomposition
 
-\[
+```math
 T_{\text{total}} =
 T_{\text{query}}+
 T_{\text{embedding}}+
@@ -1006,7 +1006,7 @@ T_{\text{retrieval}}+
 T_{\text{reranking}}+
 T_{\text{context}}+
 T_{\text{generation}}
-\]
+```
 
 Measure each stage separately.
 
@@ -1024,7 +1024,7 @@ Track:
 
 ### 13.2 Cost decomposition
 
-\[
+```math
 C_{\text{total}} =
 C_{\text{embedding}}+
 C_{\text{storage}}+
@@ -1032,7 +1032,7 @@ C_{\text{retrieval}}+
 C_{\text{reranking}}+
 C_{\text{generation}}+
 C_{\text{infrastructure}}
-\]
+```
 
 Optimize the actual cost drivers measured in production.
 
@@ -1110,35 +1110,35 @@ A system that returns fluent answers is not necessarily a good RAG system.
 
 **Precision@K**
 
-\[
+```math
 Precision@K =
 \frac{\text{Relevant retrieved documents}}
 {K}
-\]
+```
 
 **Recall@K**
 
-\[
+```math
 Recall@K =
 \frac{\text{Relevant retrieved documents}}
 {\text{All relevant documents}}
-\]
+```
 
 **Mean Reciprocal Rank**
 
-\[
+```math
 MRR =
 \frac{1}{N}
 \sum_{i=1}^{N}
 \frac{1}{rank_i}
-\]
+```
 
 **Normalized Discounted Cumulative Gain**
 
-\[
+```math
 NDCG@K =
 \frac{DCG@K}{IDCG@K}
-\]
+```
 
 These measure different properties. Choose metrics according to the retrieval task.
 

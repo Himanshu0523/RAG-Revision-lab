@@ -271,25 +271,25 @@ A threshold of 0.75 may work for one embedding model but fail for another.
 
 Define a binary relevance label:
 
-\[
+```math
 y_i =
 \begin{cases}
 1 & \text{if document } i \text{ is relevant}\\
 0 & \text{otherwise}
 \end{cases}
-\]
+```
 
 Let:
 
-\[
+```math
 s_i = \text{retrieval score}
-\]
+```
 
 We want a calibration function:
 
-\[
+```math
 g(s_i) = P(y_i=1 \mid s_i)
-\]
+```
 
 For example:
 
@@ -355,16 +355,16 @@ Suppose a system makes 100 predictions with confidence 0.80.
 
 If it is calibrated, approximately 80 predictions should be correct.
 
-Formally, for a predicted probability \(p\):
+Formally, for a predicted probability $`p`$:
 
-\[
+```math
 P(Y=1 \mid \hat{p}=p) \approx p
-\]
+```
 
 Where:
 
-- \(Y\) is the actual outcome.
-- \(\hat{p}\) is the predicted probability.
+- $`Y`$ is the actual outcome.
+- $`\hat{p}`$ is the predicted probability.
 
 ### 5.1 Example
 
@@ -372,21 +372,21 @@ A RAG model produces 200 answers with confidence 0.90.
 
 Observed correctness:
 
-\[
+```math
 \frac{150}{200}=0.75
-\]
+```
 
 Expected correctness:
 
-\[
+```math
 0.90
-\]
+```
 
 Calibration gap:
 
-\[
+```math
 |0.90-0.75|=0.15
-\]
+```
 
 The model is overconfident in this group.
 
@@ -416,29 +416,21 @@ Expected Calibration Error measures the difference between predicted confidence 
 
 ### 6.1 Mathematical definition
 
-Divide predictions into \(M\) bins.
+Divide predictions into $`M`$ bins.
 
 Let:
 
-- \(B_m\): predictions in bin \(m\).
-- \(\operatorname{conf}(B_m)\): average confidence in the bin.
-- \(\operatorname{acc}(B_m)\): empirical accuracy in the bin.
-- \(|B_m|\): number of predictions in the bin.
-- \(N\): total number of predictions.
+- $`B_m`$: predictions in bin $`m`$.
+- $`\mathrm{conf}(B_m)`$: average confidence in the bin.
+- $`\mathrm{acc}(B_m)`$: empirical accuracy in the bin.
+- $`|B_m|`$: number of predictions in the bin.
+- $`N`$: total number of predictions.
 
 Then:
 
-\[
-ECE =
-\sum_^
-\frac
-\left|
-\operatorname(B_m)
-------------------
-
-\operatorname{conf}(B_m)
-\right|
-\]
+```math
+ECE = \sum_{m=1}^{M}\frac{|B_m|}{N}\left|\mathrm{acc}(B_m)-\mathrm{conf}(B_m)\right|
+```
 
 Lower ECE generally indicates better calibration.
 
@@ -456,18 +448,18 @@ Suppose a RAG system produces 1,000 answers.
 
 The bin contributions are:
 
-\[
+```math
 ECE =
 0.10(0.05)
 +0.15(0.07)
 +0.25(0.07)
 +0.30(0.07)
 +0.20(0.09)
-\]
+```
 
-\[
+```math
 ECE=0.073
-\]
+```
 
 The overall ECE is 0.073, or 7.3 percentage points.
 
@@ -575,18 +567,18 @@ The Brier score measures the squared difference between predicted probabilities 
 
 For binary classification:
 
-\[
+```math
 BS =
 \frac{1}{N}
 \sum_{i=1}^{N}
 (p_i-y_i)^2
-\]
+```
 
 Where:
 
-- \(p_i\): predicted probability.
-- \(y_i \in \{0,1\}\): actual outcome.
-- \(N\): number of predictions.
+- $`p_i`$: predicted probability.
+- $`y_i \in \{0,1\}`$: actual outcome.
+- $`N`$: number of predictions.
 
 Lower is better.
 
@@ -601,7 +593,7 @@ The score ranges from 0 to 1 for binary predictions.
 | C          |                  0.70 |             1 |
 | D          |                  0.20 |             0 |
 
-\[
+```math
 BS =
 \frac{
 (0.90-1)^2+
@@ -609,16 +601,16 @@ BS =
 (0.70-1)^2+
 (0.20-0)^2
 }{4}
-\]
+```
 
-\[
+```math
 BS =
 \frac{0.01+0.64+0.09+0.04}{4}
-\]
+```
 
-\[
+```math
 BS=0.195
-\]
+```
 
 ### 7.2 Python implementation
 
@@ -667,17 +659,17 @@ A Brier score combines calibration, resolution, and uncertainty. Therefore, a lo
 
 ### 7.4 Multiclass Brier score
 
-For \(K\) classes:
+For $`K`$ classes:
 
-\[
+```math
 BS =
 \frac{1}{N}
 \sum_{i=1}^{N}
 \sum_{k=1}^{K}
 (p_{ik}-y_{ik})^2
-\]
+```
 
-Where \(p_{ik}\) is the predicted probability for class \(k\), and \(y_{ik}\) is its one-hot target.
+Where $`p_{ik}`$ is the predicted probability for class $`k`$, and $`y_{ik}`$ is its one-hot target.
 
 ---
 
@@ -805,32 +797,32 @@ Three commonly used methods are:
 
 ### 9.1 Temperature scaling
 
-Temperature scaling adjusts logits using a positive scalar temperature \(T\).
+Temperature scaling adjusts logits using a positive scalar temperature $`T`$.
 
 Given logits:
 
-\[
+```math
 z = [z_1,z_2,\ldots,z_K]
-\]
+```
 
 The calibrated probability is:
 
-\[
+```math
 P(y=k|x)=
 \frac{
 \exp(z_k/T)
 }{
 \sum_{j=1}^{K}\exp(z_j/T)
 }
-\]
+```
 
 Interpretation:
 
 | Temperature | Effect                                        |
 | ----------- | --------------------------------------------- |
-| \(T=1\)     | Original probabilities                        |
-| \(T>1\)     | Softer probabilities, usually less confident  |
-| \(T<1\)     | Sharper probabilities, usually more confident |
+| $`T=1`$     | Original probabilities                        |
+| $`T>1`$     | Softer probabilities, usually less confident  |
+| $`T<1`$     | Sharper probabilities, usually more confident |
 
 The temperature is learned on a held-out calibration dataset, commonly by minimizing negative log-likelihood.
 
@@ -899,16 +891,16 @@ Temperature scaling is useful for classification systems that expose logits. It 
 
 Platt scaling uses logistic regression to transform a raw score into a probability.
 
-For raw score \(s\):
+For raw score $`s`$:
 
-\[
+```math
 P(y=1|s)=
 \frac{1}{
 1+\exp(As+B)
 }
-\]
+```
 
-Parameters \(A\) and \(B\) are learned from labeled calibration examples.
+Parameters $`A`$ and $`B`$ are learned from labeled calibration examples.
 
 It is useful when:
 
@@ -950,10 +942,10 @@ print(probabilities)
 
 Isotonic regression learns a non-decreasing mapping from raw scores to probabilities.
 
-\[
+```math
 g(s_1) \leq g(s_2)
 \quad \text{when} \quad s_1 \leq s_2
-\]
+```
 
 Unlike Platt scaling, it does not assume a sigmoid-shaped relationship.
 
@@ -994,7 +986,7 @@ print(calibrated)
 
 | Method              | Transformation                   | Advantages                        | Limitations                            |
 | ------------------- | -------------------------------- | --------------------------------- | -------------------------------------- |
-| Temperature scaling | Logit division by \(T\)          | Simple, preserves class ranking   | Requires logits; mainly classification |
+| Temperature scaling | Logit division by $`T`$          | Simple, preserves class ranking   | Requires logits; mainly classification |
 | Platt scaling       | Logistic function                | Smooth, relatively data-efficient | Assumes sigmoid-shaped mapping         |
 | Isotonic regression | Monotonic non-parametric mapping | Flexible                          | Can overfit with small datasets        |
 
@@ -1045,30 +1037,30 @@ The system communicates multiple plausible classes instead of presenting one unc
 
 ### 10.2 Coverage guarantee
 
-For a target miscoverage level \(\alpha\):
+For a target miscoverage level $`\alpha`$:
 
-\[
+```math
 P(Y_{\text{new}}\in C(X_{\text{new}}))
 \geq 1-\alpha
-\]
+```
 
 Where:
 
-- \(C(X)\) is the prediction set.
-- \(\alpha\) is the desired miscoverage rate.
-- \(1-\alpha\) is the target coverage.
+- $`C(X)`$ is the prediction set.
+- $`\alpha`$ is the desired miscoverage rate.
+- $`1-\alpha`$ is the target coverage.
 
 For example:
 
-\[
+```math
 \alpha=0.05
-\]
+```
 
 Target marginal coverage:
 
-\[
+```math
 1-\alpha=0.95
-\]
+```
 
 Under the required assumptions, the prediction set aims to contain the true label at least 95% of the time in the marginal sense.
 
@@ -1114,55 +1106,55 @@ Workflow:
 
 For classification, one common nonconformity score is:
 
-\[
+```math
 a(x,y)=1-\hat{p}(y|x)
-\]
+```
 
 A high score indicates that the model assigns low probability to the true class.
 
 For calibration examples:
 
-\[
+```math
 a_i=1-\hat{p}(y_i|x_i)
-\]
+```
 
-Sort the \(n\) calibration scores:
+Sort the $`n`$ calibration scores:
 
-\[
+```math
 a_{(1)} \leq a_{(2)} \leq \ldots \leq a_{(n)}
-\]
+```
 
 Set the conformal threshold using the finite-sample quantile:
 
-\[
+```math
 k=\left\lceil(n+1)(1-\alpha)\right\rceil
-\]
+```
 
-\[
+```math
 q=a_{(k)}
-\]
+```
 
-If \(k>n\), use an infinite threshold.
+If $`k>n`$, use an infinite threshold.
 
 The prediction set is:
 
-\[
+```math
 C(x)=
 \left\{
 y:
 1-\hat{p}(y|x)\leq q
 \right\}
-\]
+```
 
 Equivalently:
 
-\[
+```math
 C(x)=
 \left\{
 y:
 \hat{p}(y|x)\geq 1-q
 \right\}
-\]
+```
 
 ### 10.5 Python implementation
 
@@ -1336,19 +1328,19 @@ A reliable RAG system must be allowed to say:
 
 Let:
 
-\[
+```math
 c(x)=\text{calibrated confidence}
-\]
+```
 
-Choose threshold \(\tau\).
+Choose threshold $`\tau`$.
 
-\[
+```math
 Decision(x)=
 \begin{cases}
 Answer & c(x)\geq\tau\\
 Abstain & c(x)<\tau
 \end{cases}
-\]
+```
 
 Example:
 
@@ -1397,46 +1389,46 @@ Abstention thresholds should reflect the relative cost of:
 
 Let:
 
-- \(C_w\): cost of a wrong answer.
-- \(C_a\): cost of abstaining.
-- \(p\): calibrated probability of correctness.
+- $`C_w`$: cost of a wrong answer.
+- $`C_a`$: cost of abstaining.
+- $`p`$: calibrated probability of correctness.
 
 Expected cost of answering:
 
-\[
+```math
 E[C_{\text{answer}}]=(1-p)C_w
-\]
+```
 
 Expected cost of abstaining:
 
-\[
+```math
 E[C_{\text{abstain}}]=C_a
-\]
+```
 
 Answer when:
 
-\[
+```math
 (1-p)C_w \leq C_a
-\]
+```
 
 Therefore:
 
-\[
+```math
 p \geq 1-\frac{C_a}{C_w}
-\]
+```
 
 Example:
 
 - Wrong answer cost = 100.
 - Abstention cost = 10.
 
-\[
+```math
 p \geq 1-\frac{10}{100}
-\]
+```
 
-\[
+```math
 p \geq 0.90
-\]
+```
 
 The system should answer only when estimated correctness is at least 90%, assuming these costs accurately represent the application.
 
@@ -1467,21 +1459,21 @@ It separates two important quantities:
 
 Coverage measures the proportion of inputs for which the model provides an answer.
 
-\[
+```math
 Coverage(\tau)=
 \frac{
 \sum_{i=1}^{N}
 \mathbb{1}(c_i\geq\tau)
 }{N}
-\]
+```
 
-Where \(\tau\) is the confidence threshold.
+Where $`\tau`$ is the confidence threshold.
 
 ### 13.2 Selective risk
 
 Selective risk measures the error rate among answered inputs.
 
-\[
+```math
 Risk(\tau)=
 \frac{
 \sum_{i=1}^{N}
@@ -1491,7 +1483,7 @@ Risk(\tau)=
 \sum_{i=1}^{N}
 \mathbb{1}(c_i\geq\tau)
 }
-\]
+```
 
 Higher thresholds usually reduce coverage and may reduce selective risk, although this is not guaranteed.
 
@@ -1652,21 +1644,21 @@ A production RAG system should estimate confidence at several stages rather than
 
 A tempting approach is:
 
-\[
+```math
 C =
 w_1R+
 w_2E+
 w_3V+
 w_4S
-\]
+```
 
 Where:
 
-- \(R\): retrieval score.
-- \(E\): evidence coverage.
-- \(V\): verification score.
-- \(S\): source quality.
-- \(w_i\): weights.
+- $`R`$: retrieval score.
+- $`E`$: evidence coverage.
+- $`V`$: verification score.
+- $`S`$: source quality.
+- $`w_i`$: weights.
 
 This can be useful as a prototype, but it has limitations:
 
@@ -1682,7 +1674,7 @@ A better production approach is to train a calibrated meta-model using labeled R
 
 Feature vector:
 
-\[
+```math
 x =
 [
 r,
@@ -1692,22 +1684,22 @@ s,
 k,
 d
 ]
-\]
+```
 
 Where:
 
-- \(r\): calibrated retrieval relevance.
-- \(e\): evidence coverage.
-- \(v\): claim verification score.
-- \(s\): source reliability.
-- \(k\): contradiction indicator or score.
-- \(d\): document diversity or coverage signal.
+- $`r`$: calibrated retrieval relevance.
+- $`e`$: evidence coverage.
+- $`v`$: claim verification score.
+- $`s`$: source reliability.
+- $`k`$: contradiction indicator or score.
+- $`d`$: document diversity or coverage signal.
 
 Train a model to predict:
 
-\[
+```math
 P(\text{answer correct}|x)
-\]
+```
 
 Possible models:
 
